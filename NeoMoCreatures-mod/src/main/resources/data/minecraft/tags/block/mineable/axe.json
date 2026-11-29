@@ -19,6 +19,10 @@
     "neomocreatures:wyvwood_stairs",
     "neomocreatures:stairs_ogre_lair",
     "neomocreatures:wyvwood_pressure_plate",
-    "neomocreatures:pressure_plate_ogre_lair"
+    "neomocreatures:pressure_plate_ogre_lair",
+    "neomocreatures:glow_mushroom_cap_green",
+    "neomocreatures:glow_mushroom_cap_blue",
+    "neomocreatures:glow_mushroom_cap_orange",
+    "neomocreatures:glow_mushroom_cap_yellow"
   ]
 }

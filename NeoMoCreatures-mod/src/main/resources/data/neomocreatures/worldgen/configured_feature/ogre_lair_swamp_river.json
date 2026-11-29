@@ -1,0 +1,16 @@
+{
+  "type": "neomocreatures:swamp_river",
+  "config": {
+    "basin": {
+      "fluid": {
+        "type": "minecraft:simple_state_provider",
+        "state": { "Name": "minecraft:water" }
+      },
+      "radius": { "type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 3 },
+      "depth": { "type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 3 },
+      "floor_tolerance": 2,
+      "carve_height": 3
+    },
+    "length": { "type": "minecraft:uniform", "min_inclusive": 30, "max_inclusive": 70 }
+  }
+}

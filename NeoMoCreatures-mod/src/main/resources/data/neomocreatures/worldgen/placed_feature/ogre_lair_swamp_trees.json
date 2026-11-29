@@ -1,0 +1,16 @@
+{
+  "feature": "neomocreatures:ogre_lair_big_tree",
+  "placement": [
+    { "type": "minecraft:count_on_every_layer", "count": 2 },
+    { "type": "minecraft:rarity_filter", "chance": 2 },
+    { "type": "minecraft:biome" },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_blocks",
+        "offset": [0, -1, 0],
+        "blocks": "neomocreatures:mud_ogre_lair"
+      }
+    }
+  ]
+}

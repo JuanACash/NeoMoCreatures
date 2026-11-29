@@ -1,0 +1,13 @@
+{
+  "type": "neomocreatures:swamp_pool",
+  "config": {
+    "fluid": {
+      "type": "minecraft:simple_state_provider",
+      "state": { "Name": "minecraft:water" }
+    },
+    "radius": { "type": "minecraft:uniform", "min_inclusive": 3, "max_inclusive": 5 },
+    "depth": { "type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 3 },
+    "floor_tolerance": 1,
+    "carve_height": 0
+  }
+}

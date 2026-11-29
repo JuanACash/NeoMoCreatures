@@ -1,0 +1,30 @@
+{
+  "type": "neomocreatures:gnarled_tree",
+  "config": {
+    "trunk": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "neomocreatures:log_ogre_lair",
+        "Properties": { "axis": "y" }
+      }
+    },
+    "leaves": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "neomocreatures:leaves_ogre_lair",
+        "Properties": { "distance": "7", "persistent": "true", "waterlogged": "false" }
+      }
+    },
+    "ground": {
+      "type": "minecraft:simple_state_provider",
+      "state": { "Name": "neomocreatures:mud_ogre_lair" }
+    },
+    "height": { "type": "minecraft:uniform", "min_inclusive": 14, "max_inclusive": 20 },
+    "branches": { "type": "minecraft:uniform", "min_inclusive": 4, "max_inclusive": 6 },
+    "branch_length": { "type": "minecraft:uniform", "min_inclusive": 6, "max_inclusive": 10 },
+    "roots": { "type": "minecraft:uniform", "min_inclusive": 6, "max_inclusive": 9 },
+    "root_length": { "type": "minecraft:uniform", "min_inclusive": 5, "max_inclusive": 9 },
+    "canopy_radius": { "type": "minecraft:uniform", "min_inclusive": 4, "max_inclusive": 6 },
+    "vine_chance": 0.08
+  }
+}

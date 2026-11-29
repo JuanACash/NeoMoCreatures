@@ -1,0 +1,63 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.8,
+  "downfall": 0.0,
+  "effects": {
+    "sky_color": 1319962,
+    "fog_color": 1319962,
+    "water_color": 5294140,
+    "water_fog_color": 1989150,
+    "foliage_color": 16747520,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "music": {
+      "sound": "minecraft:music.overworld.lush_caves",
+      "min_delay": 12000,
+      "max_delay": 24000,
+      "replace_current_music": false
+    }
+  },
+  "spawners": {
+    "monster": [],
+    "creature": [],
+    "ambient": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "misc": []
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [
+      "neomocreatures:ogre_lair_swamp_river",
+      "neomocreatures:ogre_lair_swamp_lake",
+      "neomocreatures:ogre_lair_swamp_pool"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "neomocreatures:ogre_lair_diamond_ore",
+      "neomocreatures:ogre_lair_firestone_cluster"
+    ],
+    [
+      "neomocreatures:ogre_lair_stalactites"
+    ],
+    [],
+    [
+      "neomocreatures:ogre_lair_swamp_trees",
+      "neomocreatures:ogre_lair_glow_mushrooms",
+      "neomocreatures:ogre_lair_huge_glow_mushroom_green",
+      "neomocreatures:ogre_lair_huge_glow_mushroom_blue",
+      "neomocreatures:ogre_lair_huge_glow_mushroom_orange",
+      "neomocreatures:ogre_lair_huge_glow_mushroom_yellow"
+    ]
+  ]
+}

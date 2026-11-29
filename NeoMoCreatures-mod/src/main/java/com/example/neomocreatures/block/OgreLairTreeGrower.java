@@ -17,9 +17,13 @@ public final class OgreLairTreeGrower {
             Registries.CONFIGURED_FEATURE,
             ResourceLocation.fromNamespaceAndPath(NeoMoCreatures.MODID, "ogre_lair_tree"));
 
+    public static final ResourceKey<ConfiguredFeature<?, ?>> OGRE_LAIR_BIG_TREE = ResourceKey.create(
+            Registries.CONFIGURED_FEATURE,
+            ResourceLocation.fromNamespaceAndPath(NeoMoCreatures.MODID, "ogre_lair_big_tree"));
+
     public static final TreeGrower OGRE_LAIR = new TreeGrower(
             "ogre_lair",
-            Optional.empty(),
+            Optional.of(OGRE_LAIR_BIG_TREE),
             Optional.of(OGRE_LAIR_TREE),
             Optional.empty());
 

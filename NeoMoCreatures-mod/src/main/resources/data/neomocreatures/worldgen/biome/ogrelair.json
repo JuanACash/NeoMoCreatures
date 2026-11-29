@@ -7,6 +7,7 @@
     "fog_color": 1707814,
     "water_color": 4159204,
     "water_fog_color": 329011,
+    "foliage_color": 16747520,
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
       "tick_delay": 6000,
@@ -49,7 +50,12 @@
     [],
     [
       "neomocreatures:ogre_lair_trees",
-      "neomocreatures:patch_tall_grass_ogre_lair"
+      "neomocreatures:patch_tall_grass_ogre_lair",
+      "neomocreatures:ogre_lair_glow_mushrooms",
+      "neomocreatures:ogre_lair_huge_glow_mushroom_green",
+      "neomocreatures:ogre_lair_huge_glow_mushroom_blue",
+      "neomocreatures:ogre_lair_huge_glow_mushroom_orange",
+      "neomocreatures:ogre_lair_huge_glow_mushroom_yellow"
     ]
   ]
 }

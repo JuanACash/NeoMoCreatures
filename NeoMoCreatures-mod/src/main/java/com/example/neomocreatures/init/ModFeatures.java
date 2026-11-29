@@ -2,8 +2,14 @@ package com.example.neomocreatures.init;
 
 import com.example.neomocreatures.NeoMoCreatures;
 import com.example.neomocreatures.worldgen.FirestoneClusterFeature;
+import com.example.neomocreatures.worldgen.GnarledTreeConfiguration;
+import com.example.neomocreatures.worldgen.GnarledTreeFeature;
 import com.example.neomocreatures.worldgen.StalactiteConfiguration;
 import com.example.neomocreatures.worldgen.StalactiteFeature;
+import com.example.neomocreatures.worldgen.SwampPoolConfiguration;
+import com.example.neomocreatures.worldgen.SwampPoolFeature;
+import com.example.neomocreatures.worldgen.SwampRiverConfiguration;
+import com.example.neomocreatures.worldgen.SwampRiverFeature;
 import com.example.neomocreatures.worldgen.WyvernIslandFeature;
 import com.example.neomocreatures.worldgen.WyvernNestFeature;
 
@@ -33,5 +39,17 @@ public class ModFeatures {
     public static final DeferredHolder<Feature<?>, StalactiteFeature> STALACTITE =
             FEATURES.register("stalactite",
                     () -> new StalactiteFeature(StalactiteConfiguration.CODEC));
+
+    public static final DeferredHolder<Feature<?>, SwampPoolFeature> SWAMP_POOL =
+            FEATURES.register("swamp_pool",
+                    () -> new SwampPoolFeature(SwampPoolConfiguration.CODEC));
+
+    public static final DeferredHolder<Feature<?>, SwampRiverFeature> SWAMP_RIVER =
+            FEATURES.register("swamp_river",
+                    () -> new SwampRiverFeature(SwampRiverConfiguration.CODEC));
+
+    public static final DeferredHolder<Feature<?>, GnarledTreeFeature> GNARLED_TREE =
+            FEATURES.register("gnarled_tree",
+                    () -> new GnarledTreeFeature(GnarledTreeConfiguration.CODEC));
 
 }

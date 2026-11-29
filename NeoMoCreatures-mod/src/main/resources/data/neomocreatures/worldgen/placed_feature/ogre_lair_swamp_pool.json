@@ -1,0 +1,8 @@
+{
+  "feature": "neomocreatures:ogre_lair_swamp_pool",
+  "placement": [
+    { "type": "minecraft:count_on_every_layer", "count": 2 },
+    { "type": "minecraft:rarity_filter", "chance": 3 },
+    { "type": "minecraft:biome" }
+  ]
+}

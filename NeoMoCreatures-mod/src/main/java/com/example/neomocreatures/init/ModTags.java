@@ -77,6 +77,8 @@ public class ModTags {
 
     /** Large animals that wild big cats and bears never hunt (each other, elephants, pandas...). */
     public static final TagKey<EntityType<?>> NOT_HUNTED_BY_PREDATORS = entityTag("not_hunted_by_predators");
+    /** Creatures that are not poisoned by the swamp water of the Ogre Lair. */
+    public static final TagKey<EntityType<?>> SWAMP_POISON_IMMUNE = entityTag("swamp_poison_immune");
     /** What each predator species may hunt. A tamed predator never hunts, whatever its tag says. */
     public static final TagKey<EntityType<?>> BEAR_PREY = entityTag("prey/bear");
     public static final TagKey<EntityType<?>> BIG_CAT_PREY = entityTag("prey/big_cat");
@@ -90,7 +92,8 @@ public class ModTags {
         return TagKey.create(Registries.BIOME,
                 ResourceLocation.fromNamespaceAndPath(NeoMoCreatures.MODID, name));
     }
-
+    /** The Ogre Lair biome whose water poisons whoever swims in it. */
+    public static final TagKey<Biome> OGRE_LAIR_SWAMP_BIOMES = biomeTag("is_ogre_lair_swamp");
     // Biomes that decide which variant a creature spawns as (data/neomocreatures/tags/worldgen/biome/variants/).
     // Each holds the vanilla biomes plus optional modded ones, so it works with or without biome mods.
     public static final TagKey<Biome> BEAR_POLAR_BIOMES = biomeTag("variants/bear_polar");

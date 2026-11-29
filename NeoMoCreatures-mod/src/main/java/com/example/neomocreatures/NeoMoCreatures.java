@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 
 import com.example.neomocreatures.init.AppleTreeBlocks;
 import com.example.neomocreatures.init.GleamingGlassBlocks;
+import com.example.neomocreatures.init.GlowMushroomBlocks;
 import com.example.neomocreatures.init.ModArmorMaterials;
 import com.example.neomocreatures.init.ModBiomeModifiers;
 import com.example.neomocreatures.init.ModBlocks;
@@ -17,6 +18,7 @@ import com.example.neomocreatures.init.ModParticles;
 import com.example.neomocreatures.init.ModSounds;
 import com.example.neomocreatures.init.ModSpawnPlacements;
 import com.example.neomocreatures.init.ModTrunkPlacerTypes;
+import com.example.neomocreatures.init.OgreLairSwampBlocks;
 import com.example.neomocreatures.init.OgreLairTreeBlocks;
 import com.example.neomocreatures.init.OgreLairWoodBlocks;
 import com.example.neomocreatures.init.SilverSandstoneBlocks;
@@ -52,6 +54,8 @@ public class NeoMoCreatures {
         AppleTreeBlocks.init();
         OgreLairTreeBlocks.init();
         OgreLairWoodBlocks.init();
+        GlowMushroomBlocks.init();
+        OgreLairSwampBlocks.init();
         WyvstoneBlocks.init();
         SilverSandstoneBlocks.init();
         GleamingGlassBlocks.init();

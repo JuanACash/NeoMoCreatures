@@ -1,6 +1,7 @@
 package com.example.neomocreatures.entity.ogre;
 
 import com.example.neomocreatures.Config;
+import com.example.neomocreatures.init.ModDimensions;
 import com.example.neomocreatures.init.ModItems;
 import com.example.neomocreatures.util.MoCLootUtil;
 
@@ -54,9 +55,14 @@ public class MoCFireOgreEntity extends MoCOgreEntity {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (!this.level().isClientSide && this.isInWaterRainOrBubble()) {
+        if (!this.level().isClientSide && this.isWaterSensitive() && this.isInWaterRainOrBubble()) {
             this.hurt(this.damageSources().drown(), WET_DAMAGE);
         }
+    }
+
+    /** The Fire Ogre is hurt by water everywhere except in its own lair, where the lakes and rivers are home. */
+    private boolean isWaterSensitive() {
+        return this.level().dimension() != ModDimensions.OGRE_LAIR;
     }
 
     /** 0-2 Heart of Fire, scaling with Looting. */

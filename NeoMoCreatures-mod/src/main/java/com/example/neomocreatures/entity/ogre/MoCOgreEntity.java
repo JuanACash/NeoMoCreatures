@@ -24,6 +24,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.IronGolem;
@@ -67,7 +69,8 @@ public abstract class MoCOgreEntity extends Monster {
     private static final double KNOCKBACK_RESISTANCE = 1.0D;
 
     private static final double ATTACK_SPEED = 1.25D;
-
+    private static final double WANDER_SPEED = 0.6D;
+    
     // ---- Attack animation timing ----
     /** Original: attackCounter advances by 2 per tick (1 if swinging both arms) and resets past 10. */
     private static final int ATTACK_ANIMATION_END = 10;
@@ -151,6 +154,8 @@ public abstract class MoCOgreEntity extends Monster {
         this.goalSelector.addGoal(1, new OgreBreakObstructionGoal(this));
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, ATTACK_SPEED, false));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, WANDER_SPEED));
+        this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
 
         // Wiki: neutral toward players — only fights back once hit, never attacks on sight.
         // Exception: inside the Ogre Lair they hunt players on sight.

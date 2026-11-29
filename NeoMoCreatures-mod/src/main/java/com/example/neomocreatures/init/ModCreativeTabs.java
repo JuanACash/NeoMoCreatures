@@ -45,6 +45,7 @@ public final class ModCreativeTabs {
         WyvwoodBlocks.addToCreativeTab(output);
         output.accept(ModItems.WYVWOOD_SAPLING_ITEM.get());
         AppleTreeBlocks.addToCreativeTab(output);
+        GlowMushroomBlocks.addToCreativeTab(output);
         output.accept(ModItems.WYVERN_DIAMOND_ORE_ITEM.get());
         output.accept(ModItems.WYVERN_EMERALD_ORE_ITEM.get());
         output.accept(ModItems.WYVERN_LAPIS_ORE_ITEM.get());
@@ -53,6 +54,7 @@ public final class ModCreativeTabs {
         output.accept(ModItems.WYVERN_ANCIENT_ORE_ITEM.get());
         output.accept(ModItems.DIRT_OGRE_LAIR_ITEM.get());
         output.accept(ModItems.GRASS_OGRE_LAIR_ITEM.get());
+        OgreLairSwampBlocks.addToCreativeTab(output);
         output.accept(ModItems.TALL_GRASS_OGRE_LAIR_ITEM.get());
         output.accept(ModItems.LOG_OGRE_LAIR_ITEM.get());
         output.accept(ModItems.LEAVES_OGRE_LAIR_ITEM.get());

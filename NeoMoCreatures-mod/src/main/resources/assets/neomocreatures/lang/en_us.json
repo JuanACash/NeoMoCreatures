@@ -269,6 +269,15 @@
   "block.neomocreatures.apple_tree_sapling": "Apple Tree Sapling",
   "block.neomocreatures.sapling_ogre_lair": "Ogre Lair Sapling",
   "block.neomocreatures.fine_silver_block": "Block of Fine Silver",
+  "block.neomocreatures.glow_mushroom_green": "Glowing Green Mushroom",
+  "block.neomocreatures.glow_mushroom_blue": "Glowing Blue Mushroom",
+  "block.neomocreatures.glow_mushroom_orange": "Glowing Orange Mushroom",
+  "block.neomocreatures.glow_mushroom_yellow": "Glowing Yellow Mushroom",
+  "block.neomocreatures.glow_mushroom_cap_green": "Glowing Green Mushroom Block",
+  "block.neomocreatures.glow_mushroom_cap_blue": "Glowing Blue Mushroom Block",
+  "block.neomocreatures.glow_mushroom_cap_orange": "Glowing Orange Mushroom Block",
+  "block.neomocreatures.glow_mushroom_cap_yellow": "Glowing Yellow Mushroom Block",
+  "block.neomocreatures.mud_ogre_lair": "Ogre Lair Mud",
 
   "item.neomocreatures.staff_ogre_lair": "Ogre Lair Staff",
   "item.neomocreatures.fine_silver_ingot": "Fine Silver Ingot",
@@ -361,6 +370,9 @@
   "item.neomocreatures.ent_spawn_egg": "Ent Spawn Egg",
   "item.neomocreatures.minigolem_spawn_egg": "Mini Golem Spawn Egg",
   "item.neomocreatures.biggolem_spawn_egg": "Big Golem Spawn Egg",
+
+  "biome.neomocreatures.ogrelair": "Ogre Lair",
+  "biome.neomocreatures.ogrelairswamp": "Ogre Lair Swamp",
 
   "item.neomocreatures.heart_of_darkness": "Heart of Darkness",
   "item.neomocreatures.heart_of_fire": "Heart of Fire",
