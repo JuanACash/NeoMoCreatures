@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/button_pressed",
+  "textures": {
+    "texture": "neomocreatures:block/reinforced_ogre_lair_planks"
+  }
+}

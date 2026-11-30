@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/pressure_plate_down",
+  "textures": {
+    "texture": "neomocreatures:block/reinforced_ogre_lair_planks"
+  }
+}

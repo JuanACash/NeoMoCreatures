@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "neomocreatures:block/ogre_stone_bricks",
+    "side": "neomocreatures:block/ogre_stone_bricks",
+    "top": "neomocreatures:block/ogre_stone_bricks"
+  }
+}

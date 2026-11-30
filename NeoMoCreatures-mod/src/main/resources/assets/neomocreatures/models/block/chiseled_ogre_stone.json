@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "neomocreatures:block/chiseled_ogre_stone_top",
+    "side": "neomocreatures:block/chiseled_ogre_stone"
+  }
+}

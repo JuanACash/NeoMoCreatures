@@ -94,6 +94,9 @@ public class ModTags {
     }
     /** The Ogre Lair biome whose water poisons whoever swims in it. */
     public static final TagKey<Biome> OGRE_LAIR_SWAMP_BIOMES = biomeTag("is_ogre_lair_swamp");
+    /** Blocks ogres can never break, neither with their smash nor while clearing their way. */
+    public static final TagKey<Block> OGRE_UNBREAKABLE = TagKey.create(Registries.BLOCK,
+            ResourceLocation.fromNamespaceAndPath(NeoMoCreatures.MODID, "ogre_unbreakable"));
     // Biomes that decide which variant a creature spawns as (data/neomocreatures/tags/worldgen/biome/variants/).
     // Each holds the vanilla biomes plus optional modded ones, so it works with or without biome mods.
     public static final TagKey<Biome> BEAR_POLAR_BIOMES = biomeTag("variants/bear_polar");

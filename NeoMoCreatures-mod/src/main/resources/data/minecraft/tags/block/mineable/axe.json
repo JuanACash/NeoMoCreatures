@@ -23,6 +23,15 @@
     "neomocreatures:glow_mushroom_cap_green",
     "neomocreatures:glow_mushroom_cap_blue",
     "neomocreatures:glow_mushroom_cap_orange",
-    "neomocreatures:glow_mushroom_cap_yellow"
+    "neomocreatures:glow_mushroom_cap_yellow",
+    "neomocreatures:reinforced_ogre_lair_planks",
+    "neomocreatures:reinforced_ogre_lair_stairs",
+    "neomocreatures:reinforced_ogre_lair_slab",
+    "neomocreatures:reinforced_ogre_lair_wall",
+    "neomocreatures:reinforced_ogre_lair_button",
+    "neomocreatures:reinforced_ogre_lair_pressure_plate",
+    "neomocreatures:reinforced_ogre_lair_log",
+    "neomocreatures:reinforced_ogre_lair_wood",
+    "neomocreatures:carved_reinforced_ogre_lair_log"
   ]
 }

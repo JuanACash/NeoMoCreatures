@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "tag": "neomocreatures:reinforced_ogre_lair_logs"
+    }
+  ],
+  "result": {
+    "id": "neomocreatures:reinforced_ogre_lair_planks",
+    "count": 4
+  }
+}

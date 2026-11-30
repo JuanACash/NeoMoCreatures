@@ -1,5 +1,4 @@
 {
-  "replace": false,
   "values": [
     "neomocreatures:wyvwood_stairs",
     "neomocreatures:stairs_ogre_lair",
@@ -9,6 +8,8 @@
     "neomocreatures:cobbled_deep_wyvstone_stairs",
     "neomocreatures:mossy_cobbled_wyvstone_stairs",
     "neomocreatures:mossy_cobbled_deep_wyvstone_stairs",
-    "neomocreatures:silver_sandstone_stairs"
+    "neomocreatures:silver_sandstone_stairs",
+    "neomocreatures:ogre_stone_brick_stairs",
+    "neomocreatures:reinforced_ogre_lair_stairs"
   ]
 }

@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 
 import com.example.neomocreatures.init.ModDimensions;
 import com.example.neomocreatures.init.ModSounds;
+import com.example.neomocreatures.init.ModTags;
 import com.example.neomocreatures.util.MoCExperienceUtil;
 
 import net.minecraft.core.BlockPos;
@@ -262,7 +263,8 @@ public abstract class MoCOgreEntity extends Monster {
                 continue;
             }
             BlockState state = this.level().getBlockState(pos);
-            if (state.isAir() || state.getBlock().getExplosionResistance() > MAX_DESTRUCTIBLE_RESISTANCE) {
+            if (state.isAir() || state.is(ModTags.OGRE_UNBREAKABLE)
+                    || state.getBlock().getExplosionResistance() > MAX_DESTRUCTIBLE_RESISTANCE) {
                 continue;
             }
             this.level().destroyBlock(pos, true, this);

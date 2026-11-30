@@ -61,6 +61,8 @@ public final class ModCreativeTabs {
         output.accept(ModItems.WOOD_PLANKS_OGRE_LAIR_ITEM.get());
         OgreLairWoodBlocks.addToCreativeTab(output);
         OgreLairTreeBlocks.addToCreativeTab(output);
+        OgreStoneBlocks.addToCreativeTab(output);
+        ReinforcedOgreWoodBlocks.addToCreativeTab(output);
         output.accept(ModItems.SILVER_SAND_ITEM.get());
         output.accept(ModItems.SILVER_SANDSTONE_ITEM.get());
         output.accept(ModItems.SILVER_SANDSTONE_CARVED_ITEM.get());

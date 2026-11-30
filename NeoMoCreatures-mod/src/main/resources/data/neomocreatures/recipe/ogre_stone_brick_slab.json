@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "neomocreatures:ogre_stone_bricks"
+    }
+  },
+  "result": {
+    "id": "neomocreatures:ogre_stone_brick_slab",
+    "count": 6
+  }
+}

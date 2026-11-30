@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S",
+    "S"
+  ],
+  "key": {
+    "S": {
+      "item": "neomocreatures:ogre_stone"
+    }
+  },
+  "result": {
+    "id": "neomocreatures:ogre_stone_pillar",
+    "count": 2
+  }
+}

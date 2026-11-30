@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "neomocreatures:block/ogre_stone_brick_slab"
+    },
+    "type=double": {
+      "model": "neomocreatures:block/ogre_stone_bricks"
+    },
+    "type=top": {
+      "model": "neomocreatures:block/ogre_stone_brick_slab_top"
+    }
+  }
+}

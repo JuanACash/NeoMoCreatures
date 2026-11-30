@@ -44,6 +44,12 @@
     "neomocreatures:silver_sandstone_stairs",
     "neomocreatures:silver_sandstone_wall",
     "neomocreatures:glass_gleaming_pane",
-    "neomocreatures:fine_silver_block"
+    "neomocreatures:fine_silver_block",
+    "neomocreatures:ogre_stone",
+    "neomocreatures:ogre_stone_bricks",
+    "neomocreatures:chiseled_ogre_stone",
+    "neomocreatures:ogre_stone_pillar",
+    "neomocreatures:ogre_stone_brick_stairs",
+    "neomocreatures:ogre_stone_brick_slab"
   ]
 }

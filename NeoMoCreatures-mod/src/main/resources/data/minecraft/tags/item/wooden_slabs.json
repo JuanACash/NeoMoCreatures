@@ -1,7 +1,7 @@
 {
-  "replace": false,
   "values": [
     "neomocreatures:wyvwood_slab",
-    "neomocreatures:slab_ogre_lair"
+    "neomocreatures:slab_ogre_lair",
+    "neomocreatures:reinforced_ogre_lair_slab"
   ]
 }

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "L",
+    "L"
+  ],
+  "key": {
+    "L": {
+      "item": "neomocreatures:ogre_stone_brick_slab"
+    }
+  },
+  "result": {
+    "id": "neomocreatures:chiseled_ogre_stone",
+    "count": 1
+  }
+}

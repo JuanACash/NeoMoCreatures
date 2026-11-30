@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "neomocreatures:block/reinforced_ogre_lair_slab"
+    },
+    "type=double": {
+      "model": "neomocreatures:block/reinforced_ogre_lair_planks"
+    },
+    "type=top": {
+      "model": "neomocreatures:block/reinforced_ogre_lair_slab_top"
+    }
+  }
+}

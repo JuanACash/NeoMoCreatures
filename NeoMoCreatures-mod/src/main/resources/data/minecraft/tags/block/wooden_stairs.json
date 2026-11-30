@@ -1,7 +1,7 @@
 {
-  "replace": false,
   "values": [
     "neomocreatures:wyvwood_stairs",
-    "neomocreatures:stairs_ogre_lair"
+    "neomocreatures:stairs_ogre_lair",
+    "neomocreatures:reinforced_ogre_lair_stairs"
   ]
 }

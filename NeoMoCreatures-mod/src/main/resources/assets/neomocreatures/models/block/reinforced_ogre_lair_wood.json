@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "neomocreatures:block/reinforced_ogre_lair_log_side",
+    "side": "neomocreatures:block/reinforced_ogre_lair_log_side"
+  }
+}

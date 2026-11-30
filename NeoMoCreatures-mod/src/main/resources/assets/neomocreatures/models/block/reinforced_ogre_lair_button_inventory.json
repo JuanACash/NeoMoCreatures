@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/button_inventory",
+  "textures": {
+    "texture": "neomocreatures:block/reinforced_ogre_lair_planks"
+  }
+}

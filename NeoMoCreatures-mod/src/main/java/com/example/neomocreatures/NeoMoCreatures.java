@@ -21,6 +21,8 @@ import com.example.neomocreatures.init.ModTrunkPlacerTypes;
 import com.example.neomocreatures.init.OgreLairSwampBlocks;
 import com.example.neomocreatures.init.OgreLairTreeBlocks;
 import com.example.neomocreatures.init.OgreLairWoodBlocks;
+import com.example.neomocreatures.init.OgreStoneBlocks;
+import com.example.neomocreatures.init.ReinforcedOgreWoodBlocks;
 import com.example.neomocreatures.init.SilverSandstoneBlocks;
 import com.example.neomocreatures.init.WyvstoneBlocks;
 import com.example.neomocreatures.init.WyvwoodBlocks;
@@ -56,6 +58,8 @@ public class NeoMoCreatures {
         OgreLairWoodBlocks.init();
         GlowMushroomBlocks.init();
         OgreLairSwampBlocks.init();
+        OgreStoneBlocks.init();
+        ReinforcedOgreWoodBlocks.init();
         WyvstoneBlocks.init();
         SilverSandstoneBlocks.init();
         GleamingGlassBlocks.init();

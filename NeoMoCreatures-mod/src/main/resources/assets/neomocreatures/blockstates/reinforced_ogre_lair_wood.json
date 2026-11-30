@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "neomocreatures:block/reinforced_ogre_lair_wood",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "neomocreatures:block/reinforced_ogre_lair_wood"
+    },
+    "axis=z": {
+      "model": "neomocreatures:block/reinforced_ogre_lair_wood",
+      "x": 90
+    }
+  }
+}

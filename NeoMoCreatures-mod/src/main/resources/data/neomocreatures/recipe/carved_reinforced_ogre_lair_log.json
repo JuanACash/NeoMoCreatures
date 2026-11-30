@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S",
+    "S"
+  ],
+  "key": {
+    "S": {
+      "item": "neomocreatures:reinforced_ogre_lair_slab"
+    }
+  },
+  "result": {
+    "id": "neomocreatures:carved_reinforced_ogre_lair_log",
+    "count": 1
+  }
+}

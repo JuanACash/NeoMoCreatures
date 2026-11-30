@@ -2,6 +2,8 @@ package com.example.neomocreatures.entity.ogre;
 
 import java.util.EnumSet;
 
+import com.example.neomocreatures.init.ModTags;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -116,6 +118,7 @@ public class OgreBreakObstructionGoal extends Goal {
         return state.is(Blocks.OBSIDIAN)
                 || state.is(Blocks.CRYING_OBSIDIAN)
                 || state.is(Blocks.BEDROCK)
+                || state.is(ModTags.OGRE_UNBREAKABLE)
                 || state.getDestroySpeed(level, pos) < 0.0F;
     }
 
