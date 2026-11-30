@@ -47,7 +47,9 @@
     [
       "neomocreatures:ogre_lair_stalactites"
     ],
-    [],
+    [
+      "neomocreatures:ogre_lair_camp"
+    ],
     [
       "neomocreatures:ogre_lair_trees",
       "neomocreatures:patch_tall_grass_ogre_lair",

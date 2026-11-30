@@ -50,7 +50,9 @@
     [
       "neomocreatures:ogre_lair_stalactites"
     ],
-    [],
+    [
+      "neomocreatures:ogre_lair_hut"
+    ],
     [
       "neomocreatures:ogre_lair_swamp_trees",
       "neomocreatures:ogre_lair_glow_mushrooms",

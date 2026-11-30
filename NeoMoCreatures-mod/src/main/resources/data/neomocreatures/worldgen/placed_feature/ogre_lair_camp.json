@@ -1,0 +1,16 @@
+{
+  "feature": "neomocreatures:ogre_lair_camp",
+  "placement": [
+    {
+      "type": "minecraft:count_on_every_layer",
+      "count": 1
+    },
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 5
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

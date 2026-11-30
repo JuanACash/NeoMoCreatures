@@ -10,6 +10,8 @@ import com.example.neomocreatures.worldgen.SwampPoolConfiguration;
 import com.example.neomocreatures.worldgen.SwampPoolFeature;
 import com.example.neomocreatures.worldgen.SwampRiverConfiguration;
 import com.example.neomocreatures.worldgen.SwampRiverFeature;
+import com.example.neomocreatures.worldgen.TemplateStructureConfiguration;
+import com.example.neomocreatures.worldgen.TemplateStructureFeature;
 import com.example.neomocreatures.worldgen.WyvernIslandFeature;
 import com.example.neomocreatures.worldgen.WyvernNestFeature;
 
@@ -51,5 +53,9 @@ public class ModFeatures {
     public static final DeferredHolder<Feature<?>, GnarledTreeFeature> GNARLED_TREE =
             FEATURES.register("gnarled_tree",
                     () -> new GnarledTreeFeature(GnarledTreeConfiguration.CODEC));
+
+    public static final DeferredHolder<Feature<?>, TemplateStructureFeature> TEMPLATE_STRUCTURE =
+            FEATURES.register("template_structure",
+                    () -> new TemplateStructureFeature(TemplateStructureConfiguration.CODEC));
 
 }

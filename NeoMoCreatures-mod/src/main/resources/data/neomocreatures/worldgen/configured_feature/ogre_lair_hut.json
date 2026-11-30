@@ -1,0 +1,13 @@
+{
+  "type": "neomocreatures:template_structure",
+  "config": {
+    "template": "neomocreatures:ogre_hut",
+    "max_floor_variation": 2,
+    "foundation": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "neomocreatures:mud_ogre_lair"
+      }
+    }
+  }
+}
