@@ -43,8 +43,11 @@ import com.example.neomocreatures.entity.mole.MoCMoleEntity;
 import com.example.neomocreatures.entity.monster.MoCHorseMobEntity;
 import com.example.neomocreatures.entity.mouse.MoCMouseEntity;
 import com.example.neomocreatures.entity.ogre.MoCCaveOgreEntity;
+import com.example.neomocreatures.entity.ogre.MoCCaveOgrePrinceEntity;
 import com.example.neomocreatures.entity.ogre.MoCFireOgreEntity;
+import com.example.neomocreatures.entity.ogre.MoCFireOgrePrinceEntity;
 import com.example.neomocreatures.entity.ogre.MoCGreenOgreEntity;
+import com.example.neomocreatures.entity.ogre.MoCGreenOgrePrinceEntity;
 import com.example.neomocreatures.entity.ostrich.MoCOstrichEntity;
 import com.example.neomocreatures.entity.raccoon.MoCRaccoonEntity;
 import com.example.neomocreatures.entity.rat.MoCHellRatEntity;
@@ -378,6 +381,31 @@ public class ModEntities {
                 .eyeHeight(2.7755F)
                 .clientTrackingRange(12)
                 .build("moc_cave_ogre"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<MoCGreenOgrePrinceEntity>> MOC_GREEN_OGRE_PRINCE =
+        ENTITY_TYPES.register("moc_green_ogre_prince", () -> EntityType.Builder
+                .of(MoCGreenOgrePrinceEntity::new, MobCategory.MONSTER)
+                .sized(1.8F, 3.05F)
+                .eyeHeight(2.7755F)
+                .clientTrackingRange(16)
+                .build("moc_green_ogre_prince"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<MoCFireOgrePrinceEntity>> MOC_FIRE_OGRE_PRINCE =
+        ENTITY_TYPES.register("moc_fire_ogre_prince", () -> EntityType.Builder
+                .of(MoCFireOgrePrinceEntity::new, MobCategory.MONSTER)
+                .sized(1.8F, 3.05F)
+                .eyeHeight(2.7755F)
+                .fireImmune()
+                .clientTrackingRange(16)
+                .build("moc_fire_ogre_prince"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<MoCCaveOgrePrinceEntity>> MOC_CAVE_OGRE_PRINCE =
+        ENTITY_TYPES.register("moc_cave_ogre_prince", () -> EntityType.Builder
+                .of(MoCCaveOgrePrinceEntity::new, MobCategory.MONSTER)
+                .sized(1.8F, 3.05F)
+                .eyeHeight(2.7755F)
+                .clientTrackingRange(16)
+                .build("moc_cave_ogre_prince"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<MoCWerewolfEntity>> MOC_WEREWOLF =
         ENTITY_TYPES.register("moc_werewolf", () -> EntityType.Builder

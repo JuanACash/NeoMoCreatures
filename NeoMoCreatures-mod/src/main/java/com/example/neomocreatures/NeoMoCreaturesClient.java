@@ -177,6 +177,9 @@ public class NeoMoCreaturesClient {
                 event.registerEntityRenderer(ModEntities.MOC_GREEN_OGRE.get(), MoCOgreRenderer::new);
                 event.registerEntityRenderer(ModEntities.MOC_FIRE_OGRE.get(), MoCOgreRenderer::new);
                 event.registerEntityRenderer(ModEntities.MOC_CAVE_OGRE.get(), MoCOgreRenderer::new);
+                event.registerEntityRenderer(ModEntities.MOC_GREEN_OGRE_PRINCE.get(), MoCOgreRenderer::new);
+                event.registerEntityRenderer(ModEntities.MOC_FIRE_OGRE_PRINCE.get(), MoCOgreRenderer::new);
+                event.registerEntityRenderer(ModEntities.MOC_CAVE_OGRE_PRINCE.get(), MoCOgreRenderer::new);
                 event.registerEntityRenderer(ModEntities.MOC_WEREWOLF.get(), MoCWerewolfRenderer::new);
                 event.registerEntityRenderer(ModEntities.MOC_WILD_WOLF.get(), MoCWildWolfRenderer::new);
                 event.registerEntityRenderer(ModEntities.MOC_BOAR.get(), MoCBoarRenderer::new);
