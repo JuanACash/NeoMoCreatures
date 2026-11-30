@@ -1,7 +1,10 @@
 package com.example.neomocreatures.worldgen;
 
+import java.util.Optional;
+
 import com.example.neomocreatures.NeoMoCreatures;
 import com.mojang.serialization.Codec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceKey;
@@ -9,22 +12,22 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
-import java.util.Optional;
-
 public class WyvernIslandFeature extends Feature<NoneFeatureConfiguration> {
 
-    private static final String[] STRUCTURE_NAMES = {"wyvernisland1", "wyvernisland2", "wyvernisland3", "wyvernisland4"};
+    private static final String[] STRUCTURE_NAMES = {"wyvernisland1", "wyvernisland2"};
 
     public WyvernIslandFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec);
@@ -72,9 +75,25 @@ public class WyvernIslandFeature extends Feature<NoneFeatureConfiguration> {
                     .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK)
                     .setIgnoreEntities(false)
                     .setKnownShape(false);
+            BoundingBox footprint = template.getBoundingBox(placementSettings, spawnPos);
+            if (!isFullyWritable(context.level(), footprint)) {
+                continue;
+            }
             template.placeInWorld((ServerLevelAccessor) context.level(), spawnPos, spawnPos, placementSettings, random, 2);
         }
 
         return true;
+    }
+
+    /**
+     * Worldgen may only write a limited number of chunks around the one being generated.
+     * Placing a partial island would leave its pond open and let the water spill, so the
+     * island is skipped unless its whole footprint is writable and inside the build height.
+     */
+    private static boolean isFullyWritable(WorldGenLevel level, BoundingBox box) {
+        return !level.isOutsideBuildHeight(box.minY())
+                && !level.isOutsideBuildHeight(box.maxY())
+                && level.ensureCanWrite(new BlockPos(box.minX(), box.minY(), box.minZ()))
+                && level.ensureCanWrite(new BlockPos(box.maxX(), box.maxY(), box.maxZ()));
     }
 }
