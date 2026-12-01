@@ -19,7 +19,12 @@ public class MoCOgreRenderer<T extends MoCOgreEntity> extends MobRenderer<T, MoC
     private static final float SHADOW_RADIUS = 0.9F;
 
     public MoCOgreRenderer(EntityRendererProvider.Context context) {
-        super(context, new MoCOgreModel<>(context.bakeLayer(MOC_OGRE_LAYER)), SHADOW_RADIUS);
+        this(context, MOC_OGRE_LAYER);
+    }
+
+    /** Lets the princes reuse this renderer with their own model layer. */
+    public MoCOgreRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer) {
+        super(context, new MoCOgreModel<>(context.bakeLayer(layer)), SHADOW_RADIUS);
     }
 
     @Override

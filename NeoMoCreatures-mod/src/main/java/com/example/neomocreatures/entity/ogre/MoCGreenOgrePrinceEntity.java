@@ -17,6 +17,12 @@ public class MoCGreenOgrePrinceEntity extends MoCOgrePrinceEntity {
         return "ogre_prince_green";
     }
 
+    /** Single-headed, matching the model of the Green Ogre Prince. */
+    @Override
+    public int getOgreType() {
+        return 1;
+    }
+
     @Override
     public double getDestroyRadius() {
         return Config.MONSTERS.ogreStrength.get() * DESTROY_RADIUS_MULTIPLIER;

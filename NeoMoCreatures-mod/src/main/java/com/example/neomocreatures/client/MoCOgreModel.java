@@ -182,6 +182,19 @@ public class MoCOgreModel<T extends MoCOgreEntity> extends HierarchicalModel<T> 
 
     /** The texture layout is 128x128. */
     public static LayerDefinition createBodyLayer() {
+        return LayerDefinition.create(createBodyMesh(), 128, 128);
+    }
+
+    /** Base ogre geometry. Package-private so the ogre princes can extend it with their own parts. */
+    static MeshDefinition createBodyMesh() {
+        return createBodyMesh(true);
+    }
+
+    /**
+     * @param withHammers false leaves the weapon roots empty. PartDefinition#addOrReplaceChild keeps the
+     *                    children of the part it replaces, so a stock hammer can't be removed afterwards.
+     */
+    static MeshDefinition createBodyMesh(boolean withHammers) {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
@@ -190,10 +203,15 @@ public class MoCOgreModel<T extends MoCOgreEntity> extends HierarchicalModel<T> 
         addTorso(root);
         PartDefinition rightHand = addRightArm(root);
         PartDefinition leftHand = addLeftArm(root);
-        addWeapon(leftHand, "left_weapon_root", 24, 104);
-        addWeapon(rightHand, "right_weapon_root", 24, 104);
+        if (withHammers) {
+            addWeapon(leftHand, "left_weapon_root", 24, 104);
+            addWeapon(rightHand, "right_weapon_root", 24, 104);
+        } else {
+            leftHand.addOrReplaceChild("left_weapon_root", CubeListBuilder.create(), PartPose.ZERO);
+            rightHand.addOrReplaceChild("right_weapon_root", CubeListBuilder.create(), PartPose.ZERO);
+        }
 
-        return LayerDefinition.create(mesh, 128, 128);
+        return mesh;
     }
 
     private static void addType1Head(PartDefinition root) {
