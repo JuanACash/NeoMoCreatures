@@ -17,6 +17,12 @@ public class MoCCaveOgrePrinceEntity extends MoCOgrePrinceEntity {
         return "ogre_prince_cave";
     }
 
+    /** Single-headed, matching the model of the Cave Ogre Prince. */
+    @Override
+    public int getOgreType() {
+        return 1;
+    }
+
     @Override
     public double getDestroyRadius() {
         return Config.MONSTERS.caveOgreStrength.get() * DESTROY_RADIUS_MULTIPLIER;

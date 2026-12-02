@@ -91,6 +91,8 @@ public class NeoMoCreaturesClient {
                 event.registerLayerDefinition(MoCCrocodileRenderer.MOC_CROCODILE_LAYER, MoCCrocodileModel::createBodyLayer);
                 event.registerLayerDefinition(MoCOgreRenderer.MOC_OGRE_LAYER, MoCOgreModel::createBodyLayer);
                 event.registerLayerDefinition(MoCGreenOgrePrinceLayer.LAYER, MoCGreenOgrePrinceLayer::createLayer);
+                event.registerLayerDefinition(MoCFireOgrePrinceLayer.LAYER, MoCFireOgrePrinceLayer::createLayer);
+                event.registerLayerDefinition(MoCCaveOgrePrinceLayer.LAYER, MoCCaveOgrePrinceLayer::createLayer);
                 event.registerLayerDefinition(MoCWerewolfRenderer.MOC_WEREWOLF_LAYER, MoCWerewolfModel::createBodyLayer);
                 event.registerLayerDefinition(MoCWerewolfRenderer.MOC_WEREHUMAN_LAYER,
                         () -> LayerDefinition.create(
@@ -180,8 +182,10 @@ public class NeoMoCreaturesClient {
                 event.registerEntityRenderer(ModEntities.MOC_CAVE_OGRE.get(), MoCOgreRenderer::new);
                 event.registerEntityRenderer(ModEntities.MOC_GREEN_OGRE_PRINCE.get(),
                         context -> new MoCOgreRenderer<>(context, MoCGreenOgrePrinceLayer.LAYER));
-                event.registerEntityRenderer(ModEntities.MOC_FIRE_OGRE_PRINCE.get(), MoCOgreRenderer::new);
-                event.registerEntityRenderer(ModEntities.MOC_CAVE_OGRE_PRINCE.get(), MoCOgreRenderer::new);
+                event.registerEntityRenderer(ModEntities.MOC_FIRE_OGRE_PRINCE.get(),
+                        context -> new MoCOgreRenderer<>(context, MoCFireOgrePrinceLayer.LAYER));
+                event.registerEntityRenderer(ModEntities.MOC_CAVE_OGRE_PRINCE.get(),
+                        context -> new MoCOgreRenderer<>(context, MoCCaveOgrePrinceLayer.LAYER));
                 event.registerEntityRenderer(ModEntities.MOC_WEREWOLF.get(), MoCWerewolfRenderer::new);
                 event.registerEntityRenderer(ModEntities.MOC_WILD_WOLF.get(), MoCWildWolfRenderer::new);
                 event.registerEntityRenderer(ModEntities.MOC_BOAR.get(), MoCBoarRenderer::new);
