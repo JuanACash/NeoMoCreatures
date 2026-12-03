@@ -35,6 +35,9 @@ public final class LairSite {
 
     private static final int MIN_BIOME_SAMPLES = 5;
 
+    /** Blocks around the generating chunk that a feature may still write to (one chunk on each side). */
+    private static final int WRITABLE_MARGIN = 16;
+
     /**
      * True when the centre of the footprint and at least {@link #MIN_BIOME_SAMPLES} of nine sample points
      * (centre, corners, edge midpoints) are in the biome tag, so a lair may overlap the edge of a small biome.
@@ -68,12 +71,15 @@ public final class LairSite {
      * a random height, so every cave layer can be picked. Empty if that column has no usable floor.
      */
     /** Every dry floor spot with open space above it, in every cave layer, for each column of the chunk. */
-    public static List<BlockPos> floorOrigins(WorldGenLevel level, ChunkPos chunk, int structureHeight) {
+    public static List<BlockPos> floorOrigins(WorldGenLevel level, ChunkPos chunk, int structureRadius,
+                                              int structureHeight) {
         List<BlockPos> origins = new ArrayList<>();
         int bottom = level.getMinBuildHeight() + 1;
         int top = level.getMaxBuildHeight() - structureHeight - 1;
-        for (int x = chunk.getMinBlockX(); x <= chunk.getMaxBlockX(); x++) {
-            for (int z = chunk.getMinBlockZ(); z <= chunk.getMaxBlockZ(); z++) {
+        // Keep the whole footprint inside the writable region; only matters for lairs wider than a chunk.
+        int inset = Math.max(0, structureRadius - WRITABLE_MARGIN);
+        for (int x = chunk.getMinBlockX() + inset; x <= chunk.getMaxBlockX() - inset; x++) {
+            for (int z = chunk.getMinBlockZ() + inset; z <= chunk.getMaxBlockZ() - inset; z++) {
                 for (int y = top; y >= bottom; y--) {
                     BlockPos pos = new BlockPos(x, y, z);
                     BlockState state = level.getBlockState(pos);

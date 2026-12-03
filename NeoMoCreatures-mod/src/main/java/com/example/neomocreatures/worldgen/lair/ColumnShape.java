@@ -16,6 +16,13 @@ public interface ColumnShape {
         return square(0, 0, outerRadius).minus(square(0, 0, innerRadius - 1));
     }
 
+    /** Filled ellipse around the structure centre; the semi-axes are inclusive and the edge is rounded to whole blocks. */
+    static ColumnShape ellipse(int radiusX, int radiusZ) {
+        double semiX = radiusX + 0.5D;
+        double semiZ = radiusZ + 0.5D;
+        return (x, z) -> (x * x) / (semiX * semiX) + (z * z) / (semiZ * semiZ) <= 1.0D;
+    }
+
     /** Every second column, like the teeth of a battlement. */
     static ColumnShape checkerboard() {
         return (x, z) -> Math.floorMod(x + z, 2) == 0;

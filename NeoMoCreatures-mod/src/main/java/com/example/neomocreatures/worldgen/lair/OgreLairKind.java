@@ -12,7 +12,8 @@ import net.minecraft.world.level.biome.Biome;
 /** Lair types selectable from a configured feature. Add a constant here for each new blueprint. */
 public enum OgreLairKind implements StringRepresentable {
 
-    CASTLE("castle", "has_ogre_castle", 10, new OgreCastleBlueprint());
+    CASTLE("castle", "has_ogre_castle", 10, new OgreCastleBlueprint()),
+    COLISEUM("coliseum", "has_ogre_coliseum", 10, new OgreColiseumBlueprint());
 
     public static final Codec<OgreLairKind> CODEC = StringRepresentable.fromEnum(OgreLairKind::values);
 

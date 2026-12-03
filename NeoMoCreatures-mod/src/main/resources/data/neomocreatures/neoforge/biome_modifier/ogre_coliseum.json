@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#neomocreatures:has_ogre_coliseum",
+  "features": [
+    "neomocreatures:ogre_lair_coliseum"
+  ],
+  "step": "surface_structures"
+}

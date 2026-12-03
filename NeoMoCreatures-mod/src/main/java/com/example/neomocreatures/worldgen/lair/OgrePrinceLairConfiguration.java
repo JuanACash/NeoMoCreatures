@@ -20,7 +20,7 @@ public record OgrePrinceLairConfiguration(OgreLairKind kind, int maxFloorVariati
 
     public static final Codec<OgrePrinceLairConfiguration> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             OgreLairKind.CODEC.fieldOf("kind").forGetter(OgrePrinceLairConfiguration::kind),
-            Codec.intRange(0, 4).fieldOf("max_floor_variation").forGetter(OgrePrinceLairConfiguration::maxFloorVariation),
+            Codec.intRange(0, 12).fieldOf("max_floor_variation").forGetter(OgrePrinceLairConfiguration::maxFloorVariation),
             BlockStateProvider.CODEC.fieldOf("foundation").forGetter(OgrePrinceLairConfiguration::foundation)
     ).apply(instance, OgrePrinceLairConfiguration::new));
 }

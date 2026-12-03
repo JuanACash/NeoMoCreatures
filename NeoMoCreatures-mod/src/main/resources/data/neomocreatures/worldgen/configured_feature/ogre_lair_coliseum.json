@@ -1,0 +1,13 @@
+{
+  "type": "neomocreatures:ogre_prince_lair",
+  "config": {
+    "kind": "coliseum",
+    "max_floor_variation": 10,
+    "foundation": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "neomocreatures:ogre_stone"
+      }
+    }
+  }
+}

@@ -1,10 +1,8 @@
 package com.example.neomocreatures.worldgen.lair;
 
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-import com.example.neomocreatures.NeoMoCreatures;
 import com.example.neomocreatures.entity.ogre.MoCOgrePrinceEntity;
 import com.mojang.serialization.Codec;
 
@@ -56,7 +54,8 @@ public class OgrePrinceLairFeature extends Feature<OgrePrinceLairConfiguration> 
             return false;
         }
 
-        List<BlockPos> origins = LairSite.floorOrigins(level, chunk, config.kind().blueprint().height());
+        LairBlueprint blueprint = config.kind().blueprint();
+        List<BlockPos> origins = LairSite.floorOrigins(level, chunk, blueprint.radius(), blueprint.height());
         Util.shuffle(origins, random);
         int attempts = Math.min(origins.size(), MAX_ATTEMPTS);
         for (int number = 0; number < attempts; number++) {
