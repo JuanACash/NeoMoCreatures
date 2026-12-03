@@ -5,6 +5,8 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.OptionalInt;
 
+import com.example.neomocreatures.worldgen.lair.LairAreas;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -63,6 +65,9 @@ public final class WaterBasinCarver {
                 }
                 int x = centerX + dx;
                 int z = centerZ + dz;
+                if (LairAreas.coversColumn(level.getLevel().dimension(), x, z)) {
+                    continue;
+                }
                 OptionalInt floor = findFloorY(level, x, z, waterLevel, config.floorTolerance(), config.carveHeight());
                 if (floor.isEmpty()) {
                     continue;

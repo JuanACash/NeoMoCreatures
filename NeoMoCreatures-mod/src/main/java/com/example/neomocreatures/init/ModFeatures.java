@@ -14,6 +14,8 @@ import com.example.neomocreatures.worldgen.TemplateStructureConfiguration;
 import com.example.neomocreatures.worldgen.TemplateStructureFeature;
 import com.example.neomocreatures.worldgen.WyvernIslandFeature;
 import com.example.neomocreatures.worldgen.WyvernNestFeature;
+import com.example.neomocreatures.worldgen.lair.OgrePrinceLairConfiguration;
+import com.example.neomocreatures.worldgen.lair.OgrePrinceLairFeature;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -57,5 +59,9 @@ public class ModFeatures {
     public static final DeferredHolder<Feature<?>, TemplateStructureFeature> TEMPLATE_STRUCTURE =
             FEATURES.register("template_structure",
                     () -> new TemplateStructureFeature(TemplateStructureConfiguration.CODEC));
+
+    public static final DeferredHolder<Feature<?>, OgrePrinceLairFeature> OGRE_PRINCE_LAIR =
+            FEATURES.register("ogre_prince_lair",
+                    () -> new OgrePrinceLairFeature(OgrePrinceLairConfiguration.CODEC));
 
 }

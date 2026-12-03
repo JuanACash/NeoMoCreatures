@@ -1,0 +1,13 @@
+{
+  "type": "neomocreatures:ogre_prince_lair",
+  "config": {
+    "kind": "castle",
+    "max_floor_variation": 4,
+    "foundation": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "neomocreatures:ogre_stone"
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#neomocreatures:has_ogre_castle",
+  "features": [
+    "neomocreatures:ogre_lair_castle"
+  ],
+  "step": "surface_structures"
+}
