@@ -3,6 +3,7 @@ package com.example.neomocreatures;
 import org.slf4j.Logger;
 
 import com.example.neomocreatures.init.AppleTreeBlocks;
+import com.example.neomocreatures.init.CrystalBlocks;
 import com.example.neomocreatures.init.GleamingGlassBlocks;
 import com.example.neomocreatures.init.GlowMushroomBlocks;
 import com.example.neomocreatures.init.ModArmorMaterials;
@@ -17,6 +18,7 @@ import com.example.neomocreatures.init.ModItems;
 import com.example.neomocreatures.init.ModParticles;
 import com.example.neomocreatures.init.ModSounds;
 import com.example.neomocreatures.init.ModSpawnPlacements;
+import com.example.neomocreatures.init.ModStructures;
 import com.example.neomocreatures.init.ModTrunkPlacerTypes;
 import com.example.neomocreatures.init.OgreLairSwampBlocks;
 import com.example.neomocreatures.init.OgreLairTreeBlocks;
@@ -63,6 +65,7 @@ public class NeoMoCreatures {
         WyvstoneBlocks.init();
         SilverSandstoneBlocks.init();
         GleamingGlassBlocks.init();
+        CrystalBlocks.init();
         // Items are registered through ModItems.ITEMS below.
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
         ModArmorMaterials.ARMOR_MATERIALS.register(modEventBus);
@@ -71,6 +74,8 @@ public class NeoMoCreatures {
         ModParticles.PARTICLE_TYPES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModFeatures.FEATURES.register(modEventBus);
+        ModStructures.STRUCTURE_TYPES.register(modEventBus);
+        ModStructures.STRUCTURE_PIECES.register(modEventBus);
         ModConditions.CONDITIONS.register(modEventBus);
         ModBiomeModifiers.BIOME_MODIFIERS.register(modEventBus);
     }

@@ -50,6 +50,8 @@
     "neomocreatures:chiseled_ogre_stone",
     "neomocreatures:ogre_stone_pillar",
     "neomocreatures:ogre_stone_brick_stairs",
-    "neomocreatures:ogre_stone_brick_slab"
+    "neomocreatures:ogre_stone_brick_slab",
+    "neomocreatures:crystal_transparent",
+    "neomocreatures:crystal_opaque"
   ]
 }

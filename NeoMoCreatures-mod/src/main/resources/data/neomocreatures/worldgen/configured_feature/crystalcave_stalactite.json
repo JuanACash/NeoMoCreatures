@@ -1,0 +1,17 @@
+{
+  "type": "neomocreatures:stalactite",
+  "config": {
+    "block": {
+      "type": "minecraft:simple_state_provider",
+      "state": { "Name": "neomocreatures:deep_wyvstone" }
+    },
+    "ceiling": {
+      "type": "minecraft:matching_blocks",
+      "blocks": "neomocreatures:deep_wyvstone"
+    },
+    "base_radius": { "type": "minecraft:uniform", "min_inclusive": 3, "max_inclusive": 7 },
+    "length": { "type": "minecraft:biased_to_bottom", "min_inclusive": 16, "max_inclusive": 62 },
+    "max_ceiling_scan": 2,
+    "growth": "down"
+  }
+}

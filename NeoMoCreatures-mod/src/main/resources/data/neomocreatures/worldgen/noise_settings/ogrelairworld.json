@@ -23,7 +23,7 @@
     "initial_density_without_jaggedness": 0,
     "lava": 0,
     "ridges": 0,
-    "temperature": 0,
+    "temperature": "neomocreatures:ogrelair/crystal_zone",
     "vegetation": {
       "type": "minecraft:shifted_noise",
       "noise": "minecraft:vegetation",
@@ -75,14 +75,7 @@
                       "argument2": {
                         "type": "minecraft:add",
                         "argument1": -0.9375,
-                        "argument2": {
-                          "type": "minecraft:old_blended_noise",
-                          "smear_scale_multiplier": 8.0,
-                          "xz_factor": 80.0,
-                          "xz_scale": 0.25,
-                          "y_factor": 60.0,
-                          "y_scale": 0.375
-                        }
+                        "argument2": "neomocreatures:ogrelair/cavern_blend"
                       }
                     }
                   }
@@ -124,6 +117,17 @@
         "then_run": {
           "type": "minecraft:block",
           "result_state": { "Name": "minecraft:bedrock" }
+        }
+      },
+      {
+        "type": "minecraft:condition",
+        "if_true": {
+          "type": "minecraft:biome",
+          "biome_is": [ "neomocreatures:ogrelair_crystalcave" ]
+        },
+        "then_run": {
+          "type": "minecraft:block",
+          "result_state": { "Name": "neomocreatures:deep_wyvstone" }
         }
       },
       {

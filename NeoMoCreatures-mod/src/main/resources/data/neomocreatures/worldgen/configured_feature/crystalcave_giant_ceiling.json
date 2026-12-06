@@ -1,0 +1,24 @@
+{
+  "type": "neomocreatures:crystal_spike",
+  "config": {
+    "opaque": { "Name": "neomocreatures:crystal_opaque" },
+    "clear": { "Name": "neomocreatures:crystal_transparent" },
+    "growth": "down",
+    "base_radius": { "type": "minecraft:uniform", "min_inclusive": 5, "max_inclusive": 6 },
+    "length": { "type": "minecraft:uniform", "min_inclusive": 26, "max_inclusive": 36 },
+    "lean": 0.05,
+    "satellites": { "type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 4 },
+    "clear_chance": 0.15,
+    "gradient_chance": 0.6,
+    "min_spacing": 16,
+    "mound": {
+      "block": {
+        "type": "minecraft:simple_state_provider",
+        "state": { "Name": "neomocreatures:deep_wyvstone" }
+      },
+      "radius": { "type": "minecraft:uniform", "min_inclusive": 10, "max_inclusive": 12 },
+      "height": { "type": "minecraft:uniform", "min_inclusive": 6, "max_inclusive": 9 }
+    },
+    "max_reach": 20
+  }
+}

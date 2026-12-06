@@ -1,0 +1,11 @@
+{
+  "structures": [
+    { "structure": "neomocreatures:crystalcave_platform", "weight": 1 }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 20,
+    "separation": 12,
+    "salt": 1481726093
+  }
+}

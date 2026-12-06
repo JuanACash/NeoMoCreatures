@@ -1,9 +1,13 @@
 package com.example.neomocreatures.init;
 
 import com.example.neomocreatures.NeoMoCreatures;
+import com.example.neomocreatures.worldgen.CrystalSpikeConfiguration;
+import com.example.neomocreatures.worldgen.CrystalSpikeFeature;
 import com.example.neomocreatures.worldgen.FirestoneClusterFeature;
 import com.example.neomocreatures.worldgen.GnarledTreeConfiguration;
 import com.example.neomocreatures.worldgen.GnarledTreeFeature;
+import com.example.neomocreatures.worldgen.RockPillarConfiguration;
+import com.example.neomocreatures.worldgen.RockPillarFeature;
 import com.example.neomocreatures.worldgen.StalactiteConfiguration;
 import com.example.neomocreatures.worldgen.StalactiteFeature;
 import com.example.neomocreatures.worldgen.SwampPoolConfiguration;
@@ -43,6 +47,14 @@ public class ModFeatures {
     public static final DeferredHolder<Feature<?>, StalactiteFeature> STALACTITE =
             FEATURES.register("stalactite",
                     () -> new StalactiteFeature(StalactiteConfiguration.CODEC));
+
+    public static final DeferredHolder<Feature<?>, CrystalSpikeFeature> CRYSTAL_SPIKE =
+            FEATURES.register("crystal_spike",
+                    () -> new CrystalSpikeFeature(CrystalSpikeConfiguration.CODEC));
+
+    public static final DeferredHolder<Feature<?>, RockPillarFeature> ROCK_PILLAR =
+            FEATURES.register("rock_pillar",
+                    () -> new RockPillarFeature(RockPillarConfiguration.CODEC));
 
     public static final DeferredHolder<Feature<?>, SwampPoolFeature> SWAMP_POOL =
             FEATURES.register("swamp_pool",

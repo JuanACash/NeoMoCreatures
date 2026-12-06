@@ -1,0 +1,13 @@
+{
+  "type": "neomocreatures:platform_chasm",
+  "biomes": "#neomocreatures:has_crystalcave_platform",
+  "step": "local_modifications",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "platform_radius": { "type": "minecraft:uniform", "min_inclusive": 20, "max_inclusive": 24 },
+  "moat_width": { "type": "minecraft:uniform", "min_inclusive": 18, "max_inclusive": 24 },
+  "pit_depth": { "type": "minecraft:uniform", "min_inclusive": 30, "max_inclusive": 32 },
+  "pillar_radius": { "type": "minecraft:uniform", "min_inclusive": 4, "max_inclusive": 6 },
+  "bridge_width": { "type": "minecraft:uniform", "min_inclusive": 5, "max_inclusive": 6 },
+  "bridge_thickness": 4
+}

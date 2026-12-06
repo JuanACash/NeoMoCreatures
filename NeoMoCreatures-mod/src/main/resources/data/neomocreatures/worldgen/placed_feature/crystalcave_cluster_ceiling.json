@@ -1,0 +1,24 @@
+{
+  "feature": "neomocreatures:crystalcave_cluster_ceiling",
+  "placement": [
+    { "type": "minecraft:noise_threshold_count", "noise_level": 0.0, "below_noise": 0, "above_noise": 1 },
+    { "type": "minecraft:in_square" },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": { "absolute": 72 },
+        "max_inclusive": { "absolute": 98 }
+      }
+    },
+    {
+      "type": "minecraft:environment_scan",
+      "direction_of_search": "up",
+      "max_steps": 32,
+      "target_condition": { "type": "minecraft:solid" },
+      "allowed_search_condition": { "type": "minecraft:matching_blocks", "blocks": "minecraft:air" }
+    },
+    { "type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1 },
+    { "type": "minecraft:biome" }
+  ]
+}

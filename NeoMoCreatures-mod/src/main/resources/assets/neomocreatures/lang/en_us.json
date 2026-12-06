@@ -228,6 +228,8 @@
   "block.neomocreatures.ancient_silver_block": "Ancient Silver Block",
   "block.neomocreatures.ore_firestone": "Firestone Ore",
   "block.neomocreatures.glass_gleaming": "Gleaming Glass",
+  "block.neomocreatures.crystal_transparent": "Transparent Ogre Crystal",
+  "block.neomocreatures.crystal_opaque": "Opaque Ogre Crystal",
   "block.neomocreatures.block_wyvern_nest": "Wyvern Nest",
   "block.neomocreatures.wyvwood_door": "Wyvwood Door",
   "block.neomocreatures.wyvwood_trapdoor": "Wyvwood Trapdoor",
@@ -388,6 +390,7 @@
 
   "biome.neomocreatures.ogrelair": "Ogre Lair",
   "biome.neomocreatures.ogrelairswamp": "Ogre Lair Swamp",
+  "biome.neomocreatures.ogrelair_crystalcave": "Ogre Lair Crystal Cave",
 
   "item.neomocreatures.heart_of_darkness": "Heart of Darkness",
   "item.neomocreatures.heart_of_fire": "Heart of Fire",

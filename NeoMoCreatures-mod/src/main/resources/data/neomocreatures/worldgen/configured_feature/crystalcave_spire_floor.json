@@ -1,0 +1,19 @@
+{
+  "type": "neomocreatures:crystal_spike",
+  "config": {
+    "opaque": { "Name": "neomocreatures:crystal_opaque" },
+    "clear": { "Name": "neomocreatures:crystal_transparent" },
+    "growth": "up",
+    "base_radius": { "type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 3 },
+    "length": { "type": "minecraft:uniform", "min_inclusive": 8, "max_inclusive": 16 },
+    "lean": 0.15,
+    "satellites": { "type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 2 },
+    "clear_chance": 0.3,
+    "gradient_chance": 0.3,
+    "min_spacing": 12,
+    "base": {
+      "neck_ratio": 0.5,
+      "depth": 2
+    }
+  }
+}

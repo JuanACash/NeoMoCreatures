@@ -1,0 +1,19 @@
+{
+  "type": "neomocreatures:rock_pillar",
+  "config": {
+    "block": {
+      "type": "minecraft:simple_state_provider",
+      "state": { "Name": "neomocreatures:deep_wyvstone" }
+    },
+    "anchor": {
+      "type": "minecraft:matching_blocks",
+      "blocks": "neomocreatures:deep_wyvstone"
+    },
+    "end_radius": { "type": "minecraft:uniform", "min_inclusive": 3, "max_inclusive": 5 },
+    "waist_radius": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 3 },
+    "max_height": 80,
+    "lower_crystal": { "feature": "neomocreatures:crystalcave_cluster_floor", "placement": [] },
+    "upper_crystal": { "feature": "neomocreatures:crystalcave_cluster_ceiling", "placement": [] },
+    "crystal_attempts": { "type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 3 }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:clamp",
+  "input": {
+    "type": "minecraft:mul",
+    "argument1": 6.0,
+    "argument2": {
+      "type": "minecraft:add",
+      "argument1": -0.1,
+      "argument2": "neomocreatures:ogrelair/crystal_zone"
+    }
+  },
+  "min": 0.0,
+  "max": 1.0
+}
