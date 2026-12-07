@@ -11,6 +11,7 @@ import com.example.neomocreatures.client.legacy.MoCLegacySharkModel;
 import com.example.neomocreatures.client.legacy.MoCLegacySharkRenderer;
 import com.example.neomocreatures.init.ModBlocks;
 import com.example.neomocreatures.init.ModEntities;
+import com.example.neomocreatures.init.ModFluids;
 import com.example.neomocreatures.init.OgreLairWoodBlocks;
 import com.example.neomocreatures.init.WyvwoodBlocks;
 
@@ -45,6 +46,8 @@ public class NeoMoCreaturesClient {
         // Client-only registrations. They live here (not in NeoMoCreatures) because this class
         // never loads on a dedicated server, where KeyMapping, Minecraft and particle providers don't exist.
         modEventBus.addListener(ModKeyMappings::register);
+        modEventBus.addListener(CrystalWaterClientExtensions::register);
+        modEventBus.addListener(OgreLairDimensionEffects::register);
         modEventBus.register(ModClientParticles.class);
         NeoForge.EVENT_BUS.register(NightmareOverlayHandler.class);
 
@@ -227,6 +230,8 @@ public class NeoMoCreaturesClient {
             ItemBlockRenderTypes.setRenderLayer(WyvwoodBlocks.TRAPDOOR.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(OgreLairWoodBlocks.DOOR.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(OgreLairWoodBlocks.TRAPDOOR.get(), RenderType.cutout());
+            ItemBlockRenderTypes.setRenderLayer(ModFluids.CRYSTAL_WATER.get(), RenderType.translucent());
+            ItemBlockRenderTypes.setRenderLayer(ModFluids.FLOWING_CRYSTAL_WATER.get(), RenderType.translucent());
             ModItemProperties.register();
         });
     }

@@ -1,5 +1,7 @@
 package com.example.neomocreatures.worldgen;
 
+import com.example.neomocreatures.worldgen.lair.LairExclusion;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 
@@ -23,12 +25,19 @@ public final class OgreLairArrivalLocator {
     /** @return the block the player's feet should be placed on (one above the platform floor) */
     public static BlockPos resolve(ServerLevel level) {
         OgreLairArrivalData data = OgreLairArrivalData.get(level);
-        if (data.getFloorPos().isEmpty()) {
-            BlockPos floorPos = findOpenFloor(level);
+        BlockPos floorPos = data.getFloorPos()
+                .filter(saved -> LairExclusion.isClear(level, saved, OgreLairPortalPlatform.footprintHalfSize()))
+                .orElseGet(() -> chooseNewSite(level, data));
+        if (!OgreLairPortalPlatform.isIntact(level, floorPos)) {
             OgreLairPortalPlatform.build(level, floorPos);
-            data.setFloorPos(floorPos);
         }
-        return data.getFloorPos().orElseThrow().above();
+        return floorPos.above();
+    }
+
+    private static BlockPos chooseNewSite(ServerLevel level, OgreLairArrivalData data) {
+        BlockPos floorPos = findOpenFloor(level);
+        data.setFloorPos(floorPos);
+        return floorPos;
     }
 
     private static BlockPos findOpenFloor(ServerLevel level) {
@@ -53,7 +62,8 @@ public final class OgreLairArrivalLocator {
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(x, MAX_SEARCH_Y, z);
         for (int y = MAX_SEARCH_Y; y >= MIN_SEARCH_Y; y--) {
             cursor.setY(y);
-            if (OgreLairPortalPlatform.isSuitableSite(level, cursor)) {
+            if (OgreLairPortalPlatform.isSuitableSite(level, cursor)
+                    && LairExclusion.isClear(level, cursor, OgreLairPortalPlatform.footprintHalfSize())) {
                 return cursor.immutable();
             }
         }

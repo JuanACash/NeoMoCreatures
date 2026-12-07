@@ -64,6 +64,7 @@ import static com.example.neomocreatures.init.ModEntities.WYVERN_TIER2;
 
 import java.util.List;
 
+import com.example.neomocreatures.entity.ogre.MoCOgreEntity;
 import com.example.neomocreatures.entity.wyvern.MoCWyvernEntity;
 
 import net.minecraft.core.BlockPos;
@@ -72,6 +73,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnPlacementType;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements.SpawnPredicate;
@@ -84,6 +86,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
@@ -139,10 +142,11 @@ public final class ModSpawnPlacements {
 
         // Monsters
         // Wiki: surface at night like a zombie, but also in caves; the darkness check covers both.
-        place(event, MOC_GREEN_OGRE.get(), SpawnPlacementTypes.ON_GROUND, solidGroundInDarkness());
-        place(event, MOC_FIRE_OGRE.get(), SpawnPlacementTypes.ON_GROUND, fireOgreRule());
+        place(event, MOC_GREEN_OGRE.get(), SpawnPlacementTypes.ON_GROUND,
+                limitedInOgreLair(solidGroundInDarkness()));
+        place(event, MOC_FIRE_OGRE.get(), SpawnPlacementTypes.ON_GROUND, limitedInOgreLair(fireOgreRule()));
         // Same rule as the Cave Scorpion: genuinely underground, no light restriction.
-        place(event, MOC_CAVE_OGRE.get(), SpawnPlacementTypes.ON_GROUND, deepUnderground());
+        place(event, MOC_CAVE_OGRE.get(), SpawnPlacementTypes.ON_GROUND, limitedInOgreLair(deepUnderground()));
         place(event, MOC_WEREWOLF.get(), SpawnPlacementTypes.ON_GROUND, solidGroundDarkOrNether());
         place(event, MOC_WILD_WOLF.get(), SpawnPlacementTypes.ON_GROUND, solidGroundInDarkness());
 
@@ -262,6 +266,30 @@ public final class ModSpawnPlacements {
     /** True when the level is the Ogre Lair, where ogres spawn without light or depth restrictions. */
     private static boolean isOgreLair(ServerLevelAccessor level) {
         return level.getLevel().dimension() == ModDimensions.OGRE_LAIR;
+    }
+
+    /** Radius, in blocks, around a spawn point in which natural ogres are counted. */
+    private static final int OGRE_LAIR_DENSITY_RADIUS = 48;
+    /** Most ogres that may stand within that radius before the lair stops spawning more there. */
+    private static final int OGRE_LAIR_MAX_NEARBY_OGRES = 4;
+
+    /**
+     * Thins out natural ogres in the Ogre Lair, where no light or depth rule holds them back and ogres are the
+     * only monsters: a spawn is refused while too many ogres already stand nearby. Other dimensions are untouched.
+     */
+    private static <T extends Mob> SpawnPredicate<T> limitedInOgreLair(SpawnPredicate<T> rule) {
+        return (type, level, reason, pos, random) -> {
+            if (!rule.test(type, level, reason, pos, random)) {
+                return false;
+            }
+            if (!isOgreLair(level) || reason != MobSpawnType.NATURAL) {
+                return true;
+            }
+            AABB area = new AABB(pos).inflate(OGRE_LAIR_DENSITY_RADIUS, OGRE_LAIR_DENSITY_RADIUS * 2.0D,
+                    OGRE_LAIR_DENSITY_RADIUS);
+            return level.getLevel().getEntitiesOfClass(MoCOgreEntity.class, area).size()
+                    < OGRE_LAIR_MAX_NEARBY_OGRES;
+        };
     }
 
     private static <T extends Mob> SpawnPredicate<T> inWater() {

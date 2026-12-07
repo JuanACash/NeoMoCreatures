@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "neomocreatures:item/crystal_water_bucket"
+  }
+}

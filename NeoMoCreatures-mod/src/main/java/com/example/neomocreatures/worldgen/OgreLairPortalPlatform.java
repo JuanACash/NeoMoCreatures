@@ -43,6 +43,38 @@ public final class OgreLairPortalPlatform {
         return true;
     }
 
+    public static int footprintHalfSize() {
+        return HALF_SIZE;
+    }
+
+    /**
+     * True when the whole floor and the four corner pillars are in place and the two blocks above the arrival
+     * point are free. When it is not, the platform is rebuilt on arrival.
+     */
+    public static boolean isIntact(ServerLevel level, BlockPos floorPos) {
+        Block floor = ModBlocks.MOSSY_COBBLED_DEEP_WYVSTONE.get();
+        Block pillar = ModBlocks.SILVER_SANDSTONE_CARVED.get();
+
+        for (int dx = -HALF_SIZE; dx <= HALF_SIZE; dx++) {
+            for (int dz = -HALF_SIZE; dz <= HALF_SIZE; dz++) {
+                if (!level.getBlockState(floorPos.offset(dx, 0, dz)).is(floor)) {
+                    return false;
+                }
+            }
+        }
+        for (int sx = -1; sx <= 1; sx += 2) {
+            for (int sz = -1; sz <= 1; sz += 2) {
+                BlockPos corner = floorPos.offset(sx * HALF_SIZE, 0, sz * HALF_SIZE);
+                for (int step = 1; step <= PILLAR_HEIGHT; step++) {
+                    if (!level.getBlockState(corner.above(step)).is(pillar)) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return level.isEmptyBlock(floorPos.above()) && level.isEmptyBlock(floorPos.above(2));
+    }
+
     /** Lays a floor, clears the space above it and raises a log pillar on each corner. */
     public static void build(ServerLevel level, BlockPos floorPos) {
         BlockState floor = ModBlocks.MOSSY_COBBLED_DEEP_WYVSTONE.get().defaultBlockState();

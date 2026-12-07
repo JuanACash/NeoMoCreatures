@@ -3,6 +3,8 @@ package com.example.neomocreatures.init;
 import com.example.neomocreatures.NeoMoCreatures;
 import com.example.neomocreatures.worldgen.PlatformChasmPiece;
 import com.example.neomocreatures.worldgen.PlatformChasmStructure;
+import com.example.neomocreatures.worldgen.lair.OgreTemplePiece;
+import com.example.neomocreatures.worldgen.lair.OgreTempleStructure;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -24,6 +26,13 @@ public final class ModStructures {
     public static final DeferredHolder<StructurePieceType, StructurePieceType> PLATFORM_CHASM_PIECE =
             STRUCTURE_PIECES.register("platform_chasm",
                     () -> (StructurePieceType.ContextlessType) PlatformChasmPiece::new);
+
+    public static final DeferredHolder<StructureType<?>, StructureType<OgreTempleStructure>> OGRE_TEMPLE =
+            STRUCTURE_TYPES.register("ogre_temple", () -> () -> OgreTempleStructure.CODEC);
+
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> OGRE_TEMPLE_PIECE =
+            STRUCTURE_PIECES.register("ogre_temple",
+                    () -> (StructurePieceType.ContextlessType) OgreTemplePiece::new);
 
     private ModStructures() {
     }

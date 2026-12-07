@@ -103,7 +103,7 @@ public class OgrePrinceLairFeature extends Feature<OgrePrinceLairConfiguration> 
         LairCanvas canvas = new LairCanvas(level, floorPos, Rotation.getRandom(random), blueprint.radius());
         blueprint.build(canvas);
         LairAreas.register(level.getLevel().dimension(), footprint);
-        this.spawnPrince(level, random, canvas, blueprint);
+        LairPrinceSpawner.spawn(level, random, canvas, blueprint);
     }
 
     private void spawnPrince(WorldGenLevel level, RandomSource random, LairCanvas canvas, LairBlueprint blueprint) {

@@ -1,5 +1,6 @@
 package com.example.neomocreatures.worldgen;
 
+import com.example.neomocreatures.init.ModFluids;
 import com.example.neomocreatures.init.ModStructures;
 import com.example.neomocreatures.worldgen.lair.LairTerrain;
 
@@ -24,6 +25,9 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 public class PlatformChasmPiece extends StructurePiece {
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
+
+    /** Layers of crystal water resting on the stone floor of the pit. */
+    private static final int WATER_DEPTH = 3;
 
     /** How far above and below the platform level the real ground is looked for in each column. */
     public static final int SURFACE_SCAN_UP = 4;
@@ -90,6 +94,7 @@ public class PlatformChasmPiece extends StructurePiece {
                 int dz = z - this.centerZ;
                 if (this.shape.isInsidePit(dx, dz)) {
                     this.carveColumn(level, x, z, this.shape.keepDepth(dx, dz));
+                    this.fillWater(level, x, z);
                 }
             }
         }
@@ -147,4 +152,17 @@ public class PlatformChasmPiece extends StructurePiece {
             }
         }
     }
+
+    /** Covers the pit floor with crystal water; only empty blocks are filled, so pillar and platform stay dry. */
+    private void fillWater(WorldGenLevel level, int x, int z) {
+        BlockState water = ModFluids.CRYSTAL_WATER_BLOCK.get().defaultBlockState();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int y = this.pitFloorY + 1; y <= this.pitFloorY + WATER_DEPTH; y++) {
+            cursor.set(x, y, z);
+            if (level.isEmptyBlock(cursor)) {
+                level.setBlock(cursor, water, Block.UPDATE_CLIENTS);
+            }
+        }
+    }
+
 }

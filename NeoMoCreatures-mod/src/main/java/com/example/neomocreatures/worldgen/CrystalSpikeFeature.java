@@ -3,6 +3,7 @@ package com.example.neomocreatures.worldgen;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.example.neomocreatures.worldgen.lair.LairAreas;
 import com.example.neomocreatures.worldgen.lair.LairTerrain;
 import com.mojang.serialization.Codec;
 
@@ -64,6 +65,9 @@ public class CrystalSpikeFeature extends Feature<CrystalSpikeConfiguration> {
         RandomSource random = context.random();
         CrystalSpikeConfiguration config = context.config();
         BlockPos root = context.origin();
+        if (LairAreas.coversColumn(level.getLevel().dimension(), root.getX(), root.getZ())) {
+            return false;
+        }
         if (!fitsWritableRegion(root, config.maxReach()) || !isRoot(level, root, config.growth())
                 || hasCrystalNearby(level, root, config)) {
             return false;

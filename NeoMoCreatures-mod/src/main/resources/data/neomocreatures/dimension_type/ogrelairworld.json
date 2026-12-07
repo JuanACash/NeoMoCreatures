@@ -19,5 +19,6 @@
     "max_inclusive": 7
   },
   "monster_spawn_block_light_limit": 15,
-  "effects": "minecraft:the_nether"
+  "fixed_time": 18000,
+  "effects": "neomocreatures:ogrelairworld"
 }

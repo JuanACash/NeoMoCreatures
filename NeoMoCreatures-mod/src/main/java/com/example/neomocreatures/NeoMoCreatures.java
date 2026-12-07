@@ -14,6 +14,7 @@ import com.example.neomocreatures.init.ModCreativeTabs;
 import com.example.neomocreatures.init.ModEntities;
 import com.example.neomocreatures.init.ModEntityAttributes;
 import com.example.neomocreatures.init.ModFeatures;
+import com.example.neomocreatures.init.ModFluids;
 import com.example.neomocreatures.init.ModItems;
 import com.example.neomocreatures.init.ModParticles;
 import com.example.neomocreatures.init.ModSounds;
@@ -76,6 +77,8 @@ public class NeoMoCreatures {
         ModFeatures.FEATURES.register(modEventBus);
         ModStructures.STRUCTURE_TYPES.register(modEventBus);
         ModStructures.STRUCTURE_PIECES.register(modEventBus);
+        ModFluids.FLUID_TYPES.register(modEventBus);
+        ModFluids.FLUIDS.register(modEventBus);
         ModConditions.CONDITIONS.register(modEventBus);
         ModBiomeModifiers.BIOME_MODIFIERS.register(modEventBus);
     }

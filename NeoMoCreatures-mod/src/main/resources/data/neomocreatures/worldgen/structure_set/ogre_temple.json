@@ -1,0 +1,11 @@
+{
+  "structures": [
+    { "structure": "neomocreatures:ogre_temple", "weight": 1 }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 16,
+    "separation": 11,
+    "salt": 1481726193
+  }
+}

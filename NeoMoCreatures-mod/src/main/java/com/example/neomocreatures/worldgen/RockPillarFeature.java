@@ -1,5 +1,6 @@
 package com.example.neomocreatures.worldgen;
 
+import com.example.neomocreatures.worldgen.lair.LairAreas;
 import com.mojang.serialization.Codec;
 
 import net.minecraft.core.BlockPos;
@@ -30,6 +31,9 @@ public class RockPillarFeature extends Feature<RockPillarConfiguration> {
         RandomSource random = context.random();
         RockPillarConfiguration config = context.config();
         BlockPos floor = context.origin();
+        if (LairAreas.coversColumn(level.getLevel().dimension(), floor.getX(), floor.getZ())) {
+            return false;
+        }
         if (!level.isEmptyBlock(floor) || !config.anchor().test(level, floor.below())) {
             return false;
         }

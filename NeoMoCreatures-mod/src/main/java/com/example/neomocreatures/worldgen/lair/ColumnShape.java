@@ -23,6 +23,12 @@ public interface ColumnShape {
         return (x, z) -> (x * x) / (semiX * semiX) + (z * z) / (semiZ * semiZ) <= 1.0D;
     }
 
+    /** Square whose four corners are cut off diagonally; |x| + |z| may not exceed 2 * halfSize - chamfer. */
+    static ColumnShape chamferedSquare(int halfSize, int chamfer) {
+        return (x, z) -> Math.abs(x) <= halfSize && Math.abs(z) <= halfSize
+                && Math.abs(x) + Math.abs(z) <= 2 * halfSize - chamfer;
+    }
+
     /** Every second column, like the teeth of a battlement. */
     static ColumnShape checkerboard() {
         return (x, z) -> Math.floorMod(x + z, 2) == 0;

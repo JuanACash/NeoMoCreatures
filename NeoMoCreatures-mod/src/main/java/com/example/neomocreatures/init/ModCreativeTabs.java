@@ -74,6 +74,7 @@ public final class ModCreativeTabs {
         output.accept(ModItems.GLASS_GLEAMING_ITEM.get());
         GleamingGlassBlocks.addToCreativeTab(output);
         CrystalBlocks.addToCreativeTab(output);
+        output.accept(ModFluids.CRYSTAL_WATER_BUCKET.get());
         output.accept(ModItems.BLOCK_WYVERN_NEST_ITEM.get());
         output.accept(ModItems.MOC_EGG.get());
         output.accept(ModItems.JUNGLE_WYVERN_EGG.get());

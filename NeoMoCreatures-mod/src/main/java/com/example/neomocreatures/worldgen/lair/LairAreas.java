@@ -31,6 +31,22 @@ public final class LairAreas {
         PendingLairs.record(dimension, area);
     }
 
+    private static final Object REGISTRATION_LOCK = new Object();
+
+    /** Like {@link #register}, but does nothing if an area with identical bounds is already known. */
+    public static void registerOnce(ResourceKey<Level> dimension, BoundingBox area) {
+        synchronized (REGISTRATION_LOCK) {
+            List<BoundingBox> areas = AREAS.computeIfAbsent(dimension, key -> new CopyOnWriteArrayList<>());
+            for (BoundingBox known : areas) {
+                if (known.minX() == area.minX() && known.minY() == area.minY() && known.minZ() == area.minZ()
+                        && known.maxX() == area.maxX() && known.maxY() == area.maxY() && known.maxZ() == area.maxZ()) {
+                    return;
+                }
+            }
+            register(dimension, area);
+        }
+    }
+    
     /** True if the column lies inside the footprint of a lair, at any height. */
     public static boolean coversColumn(ResourceKey<Level> dimension, int x, int z) {
         List<BoundingBox> areas = AREAS.get(dimension);
@@ -39,6 +55,20 @@ public final class LairAreas {
         }
         for (BoundingBox area : areas) {
             if (x >= area.minX() && x <= area.maxX() && z >= area.minZ() && z <= area.maxZ()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** True if the rectangle of columns overlaps the footprint of any lair. */
+    public static boolean intersectsColumns(ResourceKey<Level> dimension, int minX, int minZ, int maxX, int maxZ) {
+        List<BoundingBox> areas = AREAS.get(dimension);
+        if (areas == null) {
+            return false;
+        }
+        for (BoundingBox area : areas) {
+            if (maxX >= area.minX() && minX <= area.maxX() && maxZ >= area.minZ() && minZ <= area.maxZ()) {
                 return true;
             }
         }

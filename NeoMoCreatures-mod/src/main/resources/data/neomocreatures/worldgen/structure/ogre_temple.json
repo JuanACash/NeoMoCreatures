@@ -1,0 +1,7 @@
+{
+  "type": "neomocreatures:ogre_temple",
+  "biomes": "#neomocreatures:has_ogre_temple",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}
