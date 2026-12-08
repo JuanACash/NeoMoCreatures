@@ -53,10 +53,14 @@ public class NetherCannonItem extends ProjectileWeaponItem implements PrinceReli
         projectile.shootFromRotation(shooter, shooter.getXRot(), shooter.getYRot() + angle, 0.0F, velocity, inaccuracy);
     }
 
-    /** Both sides find the ammunition so the result is predicted; only the server fires and spends things. */
+    /** The client always passes so no hand animation plays; the server fires and consumes the use. */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack cannon = player.getItemInHand(hand);
+        if (level.isClientSide) {
+            return InteractionResultHolder.pass(cannon);
+        }
+
         ItemStack loaded = player.getProjectile(cannon);
         Optional<CannonAmmo> ammo = CannonAmmo.of(loaded);
         // Players in Creative mode never run out: with nothing loaded they fire dynamite.
@@ -67,17 +71,15 @@ public class NetherCannonItem extends ProjectileWeaponItem implements PrinceReli
             return InteractionResultHolder.fail(cannon);
         }
 
-        if (!level.isClientSide) {
-            if (!player.hasInfiniteMaterials()) {
-                loaded.shrink(1);
-            }
-            ammo.get().fire(level, player);
-            level.playSound(null, player.getX(), player.getY(), player.getZ(), SHOT_SOUND,
-                    SoundSource.PLAYERS, 1.0F, 1.0F);
-            // hurtAndBreak already ignores players in Creative mode.
-            cannon.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
-            player.getCooldowns().addCooldown(this, COOLDOWN_TICKS);
+        if (!player.hasInfiniteMaterials()) {
+            loaded.shrink(1);
         }
-        return InteractionResultHolder.sidedSuccess(cannon, level.isClientSide());
+        ammo.get().fire(level, player);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), SHOT_SOUND,
+                SoundSource.PLAYERS, 1.0F, 1.0F);
+        // hurtAndBreak already ignores players in Creative mode.
+        cannon.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+        player.getCooldowns().addCooldown(this, COOLDOWN_TICKS);
+        return InteractionResultHolder.consume(cannon);
     }
 }
