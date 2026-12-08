@@ -48,6 +48,7 @@ import com.example.neomocreatures.entity.ogre.MoCFireOgreEntity;
 import com.example.neomocreatures.entity.ogre.MoCFireOgrePrinceEntity;
 import com.example.neomocreatures.entity.ogre.MoCGreenOgreEntity;
 import com.example.neomocreatures.entity.ogre.MoCGreenOgrePrinceEntity;
+import com.example.neomocreatures.entity.ogre.OgreDynamiteEntity;
 import com.example.neomocreatures.entity.ostrich.MoCOstrichEntity;
 import com.example.neomocreatures.entity.raccoon.MoCRaccoonEntity;
 import com.example.neomocreatures.entity.rat.MoCHellRatEntity;
@@ -632,6 +633,14 @@ public class ModEntities {
                 .clientTrackingRange(4)
                 .updateInterval(10)
                 .build("moc_throwable_rock"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<OgreDynamiteEntity>> MOC_OGRE_DYNAMITE =
+        ENTITY_TYPES.register("moc_ogre_dynamite", () -> EntityType.Builder
+                .<OgreDynamiteEntity>of(OgreDynamiteEntity::new, MobCategory.MISC)
+                .sized(1.0F, 1.0F)
+                .clientTrackingRange(4)
+                .updateInterval(10)
+                .build("moc_ogre_dynamite"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<MoCSummonedRockEntity>> MOC_SUMMONED_ROCK =
         ENTITY_TYPES.register("moc_summoned_rock", () -> EntityType.Builder

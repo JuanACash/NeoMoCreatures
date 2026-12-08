@@ -152,6 +152,7 @@ public final class ModCreativeTabs {
         output.accept(ModItems.STAFF_PORTAL.get());
         output.accept(ModItems.STAFF_OGRE_LAIR.get());
         output.accept(ModItems.STAFF_TELEPORT.get());
+        output.accept(ModItems.NETHER_CANNON.get());
         output.accept(ModItems.BUILDER_HAMMER.get());
         output.accept(ModItems.ESSENCE_OF_DARKNESS.get());
         output.accept(ModItems.ESSENCE_OF_FIRE.get());

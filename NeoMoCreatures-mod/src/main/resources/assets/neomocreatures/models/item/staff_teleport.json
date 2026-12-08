@@ -1,6 +1,10 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "neomocreatures:item/staff_teleport"
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {"parent": "neomocreatures:item/staff_teleport_3d"},
+  "perspectives": {
+    "gui": {"parent": "minecraft:item/generated", "textures": {"layer0": "neomocreatures:item/staff_teleport"}},
+    "ground": {"parent": "minecraft:item/generated", "textures": {"layer0": "neomocreatures:item/staff_teleport"}},
+    "fixed": {"parent": "minecraft:item/generated", "textures": {"layer0": "neomocreatures:item/staff_teleport"}}
   }
 }

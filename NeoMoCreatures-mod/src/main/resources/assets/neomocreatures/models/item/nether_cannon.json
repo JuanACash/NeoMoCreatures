@@ -1,6 +1,10 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "neomocreatures:item/nether_cannon"
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {"parent": "neomocreatures:item/nether_cannon_3d"},
+  "perspectives": {
+    "gui": {"parent": "minecraft:item/generated", "textures": {"layer0": "neomocreatures:item/nether_cannon"}},
+    "ground": {"parent": "minecraft:item/generated", "textures": {"layer0": "neomocreatures:item/nether_cannon"}},
+    "fixed": {"parent": "minecraft:item/generated", "textures": {"layer0": "neomocreatures:item/nether_cannon"}}
   }
 }

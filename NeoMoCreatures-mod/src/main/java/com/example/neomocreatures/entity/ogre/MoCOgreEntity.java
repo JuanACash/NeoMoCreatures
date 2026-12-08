@@ -161,8 +161,13 @@ public abstract class MoCOgreEntity extends Monster {
         // Wiki: neutral toward players — only fights back once hit, never attacks on sight.
         // Exception: inside the Ogre Lair they hunt players on sight.
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, target -> this.isInOgreLair()));
+        this.registerPlayerTargetGoal();
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
+    }
+
+    /** Neutral toward players, except inside the Ogre Lair where they hunt on sight. Princes override this. */
+    protected void registerPlayerTargetGoal() {
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, target -> this.isInOgreLair()));
     }
 
     /** Evaluated on every target scan, so an ogre that changes dimension behaves correctly right away. */
@@ -292,8 +297,13 @@ public abstract class MoCOgreEntity extends Monster {
     @Override
     public boolean doHurtTarget(Entity target) {
         this.attackCounter = 1;
-        this.armToAnimate = (this.getOgreType() == 2 && this.random.nextInt(2) == 0) ? 1 : 2;
+        this.armToAnimate = this.chooseSwingArm();
         return super.doHurtTarget(target);
+    }
+
+    /** 1 = left arm, 2 = right arm. Two-headed ogres pick at random; subclasses may fix one arm. */
+    protected int chooseSwingArm() {
+        return (this.getOgreType() == 2 && this.random.nextInt(2) == 0) ? 1 : 2;
     }
 
     // ---------------------------------------------------------------------

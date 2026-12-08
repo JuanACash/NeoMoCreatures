@@ -217,6 +217,7 @@ public class NeoMoCreaturesClient {
                 event.registerEntityRenderer(ModEntities.MOC_THROWABLE_ROCK.get(), MoCThrowableRockRenderer::new);
                 event.registerEntityRenderer(ModEntities.MOC_BIG_GOLEM.get(), MoCBigGolemRenderer::new);
                 event.registerEntityRenderer(ModEntities.MOC_SUMMONED_ROCK.get(), MoCThrowableRockRenderer::new);
+                event.registerEntityRenderer(ModEntities.MOC_OGRE_DYNAMITE.get(), MoCThrowableRockRenderer::new);
     }
 
     @SubscribeEvent

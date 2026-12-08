@@ -14,6 +14,11 @@ public interface LairBlueprint {
     /** Layers above the floor that must be cleared for the structure. */
     int height();
 
+    /** Radius inside which the prince turns hostile; defaults to the whole footprint. */
+    default int arenaRadius() {
+        return this.radius();
+    }
+
     EntityType<? extends MoCOgrePrinceEntity> princeType();
 
     /** Local position where the prince is created. */

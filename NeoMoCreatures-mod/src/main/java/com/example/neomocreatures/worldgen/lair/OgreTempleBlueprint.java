@@ -82,6 +82,11 @@ public final class OgreTempleBlueprint implements LairBlueprint {
     }
 
     @Override
+    public int arenaRadius() {
+        return DOME_INNER_RADIUS;
+    }
+
+    @Override
     public EntityType<? extends MoCOgrePrinceEntity> princeType() {
         return ModEntities.MOC_CAVE_OGRE_PRINCE.get();
     }

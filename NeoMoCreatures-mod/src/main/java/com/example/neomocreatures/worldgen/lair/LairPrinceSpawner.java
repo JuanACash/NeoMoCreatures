@@ -20,6 +20,7 @@ public final class LairPrinceSpawner {
         }
         BlockPos spot = canvas.toWorld(blueprint.princeSpot());
         prince.moveTo(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D, random.nextFloat() * 360.0F, 0.0F);
+        prince.assignLair(spot, blueprint.arenaRadius());
         prince.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), MobSpawnType.STRUCTURE, null);
         prince.setPersistenceRequired();
         level.addFreshEntity(prince);

@@ -14,6 +14,7 @@ import com.example.neomocreatures.item.BearSpawnEggItem;
 import com.example.neomocreatures.item.BigCatSpawnEggItem;
 import com.example.neomocreatures.item.BirdSpawnEggItem;
 import com.example.neomocreatures.item.BowlFoodItem;
+import com.example.neomocreatures.item.BuilderHammerItem;
 import com.example.neomocreatures.item.BunnySpawnEggItem;
 import com.example.neomocreatures.item.FilledAmuletItem;
 import com.example.neomocreatures.item.FilledFishNetItem;
@@ -25,7 +26,9 @@ import com.example.neomocreatures.item.ManticoreSpawnEggItem;
 import com.example.neomocreatures.item.MattockItem;
 import com.example.neomocreatures.item.MediumFishEggItem;
 import com.example.neomocreatures.item.MoCEggItem;
+import com.example.neomocreatures.item.NetherCannonItem;
 import com.example.neomocreatures.item.OstrichSpawnEggItem;
+import com.example.neomocreatures.item.PrinceRelicItem;
 import com.example.neomocreatures.item.ScorpionAxeItem;
 import com.example.neomocreatures.item.ScorpionSpawnEggItem;
 import com.example.neomocreatures.item.ScorpionSwordItem;
@@ -39,6 +42,7 @@ import com.example.neomocreatures.item.SmallFishSpawnEggItem;
 import com.example.neomocreatures.item.SnakeSpawnEggItem;
 import com.example.neomocreatures.item.StaffOgreLairItem;
 import com.example.neomocreatures.item.StaffPortalItem;
+import com.example.neomocreatures.item.StaffTeleportItem;
 import com.example.neomocreatures.item.WhipItem;
 import com.example.neomocreatures.item.WildHorseSpawnEggItem;
 import com.example.neomocreatures.item.WyvernSpawnEggItem;
@@ -388,7 +392,7 @@ public class ModItems {
     public static final DeferredItem<Item> CHITIN_FROST = ITEMS.registerSimpleItem("chitin_frost", new Item.Properties());
     public static final DeferredItem<Item> CHITIN_NETHER = ITEMS.registerSimpleItem("chitin_nether", new Item.Properties());
     public static final DeferredItem<Item> CHITIN_UNDEAD = ITEMS.registerSimpleItem("chitin_undead", new Item.Properties());
-    public static final DeferredItem<Item> BUILDER_HAMMER = ITEMS.registerSimpleItem("builder_hammer", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> BUILDER_HAMMER = ITEMS.registerItem("builder_hammer", BuilderHammerItem::new, BuilderHammerItem.properties());
     public static final DeferredItem<Item> FIRESTONE_CHUNK = ITEMS.registerSimpleItem("firestone_chunk", new Item.Properties());
     public static final DeferredItem<Item> FISH_NET = ITEMS.register("fish_net",
         () -> new FishNetItem(new Item.Properties().stacksTo(16)));
@@ -466,7 +470,7 @@ public class ModItems {
     public static final DeferredItem<Item> MANDARINFISH_EGG = egg("mandarinfish_egg", SmallFishEggItem::new, ModEntities.MOC_SMALL_FISH, "MANDARIN");
     public static final DeferredItem<Item> PIRANHA_EGG = egg("piranha_egg", SmallFishEggItem::new, ModEntities.MOC_SMALL_FISH, "PIRANHA");
     public static final DeferredItem<Item> MYSTIC_PEAR = ITEMS.registerSimpleItem("mystic_pear", new Item.Properties());
-    public static final DeferredItem<Item> NETHER_CANNON = ITEMS.registerSimpleItem("nether_cannon", new Item.Properties());
+    public static final DeferredItem<Item> NETHER_CANNON = ITEMS.registerItem("nether_cannon", NetherCannonItem::new, NetherCannonItem.properties().stacksTo(1));
     public static final DeferredItem<Item> PET_FOOD = ITEMS.registerSimpleItem("pet_food", new Item.Properties());
     public static final ResourceKey<JukeboxSong> SHUFFLING_SONG = ResourceKey.create(Registries.JUKEBOX_SONG, ResourceLocation.fromNamespaceAndPath(NeoMoCreatures.MODID, "shuffling"));
     public static final DeferredItem<Item> RECORD_SHUFFLE = ITEMS.registerSimpleItem("record_shuffle", new Item.Properties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(SHUFFLING_SONG));
@@ -484,7 +488,7 @@ public class ModItems {
             () -> new StaffPortalItem(new Item.Properties().stacksTo(1).durability(4)));
     public static final DeferredItem<Item> STAFF_OGRE_LAIR = ITEMS.register("staff_ogre_lair",
             () -> new StaffOgreLairItem(new Item.Properties().stacksTo(1).durability(4)));
-    public static final DeferredItem<Item> STAFF_TELEPORT = ITEMS.registerSimpleItem("staff_teleport", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> STAFF_TELEPORT = ITEMS.registerItem("staff_teleport", StaffTeleportItem::new, PrinceRelicItem.properties());
     public static final DeferredItem<Item> SUGAR_LUMP = ITEMS.registerSimpleItem("sugar_lump", new Item.Properties().food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.6F).build()).stacksTo(32));
     public static final DeferredItem<Item> WOOL_BALL = ITEMS.registerSimpleItem("wool_ball", new Item.Properties());
 
