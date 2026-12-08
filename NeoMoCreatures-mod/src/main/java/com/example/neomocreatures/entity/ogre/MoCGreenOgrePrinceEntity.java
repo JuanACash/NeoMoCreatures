@@ -3,6 +3,7 @@ package com.example.neomocreatures.entity.ogre;
 import com.example.neomocreatures.Config;
 import com.example.neomocreatures.init.ModItems;
 
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.level.ItemLike;
@@ -41,6 +42,11 @@ public class MoCGreenOgrePrinceEntity extends MoCOgrePrinceEntity {
     @Override
     protected ItemLike getSignatureDrop() {
         return ModItems.BUILDER_HAMMER.get();
+    }
+
+    @Override
+    protected BossEvent.BossBarColor getBossBarColor() {
+        return BossEvent.BossBarColor.GREEN;
     }
 
 }

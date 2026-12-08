@@ -1,5 +1,7 @@
 package com.example.neomocreatures.worldgen.lair;
 
+import java.util.List;
+
 import com.example.neomocreatures.entity.ogre.MoCOgrePrinceEntity;
 
 import net.minecraft.core.BlockPos;
@@ -17,6 +19,11 @@ public interface LairBlueprint {
     /** Radius inside which the prince turns hostile; defaults to the whole footprint. */
     default int arenaRadius() {
         return this.radius();
+    }
+
+    /** Local cells of the doorway that is sealed while a player is fighting the prince. */
+    default List<BlockPos> gateCells() {
+        return List.of();
     }
 
     EntityType<? extends MoCOgrePrinceEntity> princeType();

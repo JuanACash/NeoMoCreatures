@@ -1,5 +1,8 @@
 package com.example.neomocreatures.worldgen.lair;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.example.neomocreatures.entity.ogre.MoCOgrePrinceEntity;
 import com.example.neomocreatures.init.ModEntities;
 
@@ -154,4 +157,23 @@ public final class OgreColiseumBlueprint implements LairBlueprint {
             canvas.set(0, TUNNEL_HEIGHT, z, LairPalette.hangingLantern());
         }
     }
+
+    /** One slice of the tunnel, on the arena side, so the whole tunnel stays behind the sealed gate. */
+    @Override
+    public List<BlockPos> gateCells() {
+        List<BlockPos> cells = new ArrayList<>();
+        for (int x = -TUNNEL_HALF_WIDTH; x <= TUNNEL_HALF_WIDTH; x++) {
+            for (int y = 1; y <= TUNNEL_HEIGHT; y++) {
+                cells.add(new BlockPos(x, y, ARENA_SEMI_Z + 1));
+            }
+        }
+        return cells;
+    }
+
+    /** The fight starts on the arena floor, not in the tunnel. */
+    @Override
+    public int arenaRadius() {
+        return SEMI_X - ARENA_INSET;
+    }
+
 }

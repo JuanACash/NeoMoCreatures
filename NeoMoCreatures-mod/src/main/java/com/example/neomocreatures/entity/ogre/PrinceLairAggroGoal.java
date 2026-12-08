@@ -27,6 +27,8 @@ public class PrinceLairAggroGoal extends Goal {
         if (!this.isHuntable(this.hunted)) {
             this.hunted = this.findIntruder();
         }
+        // The doorway stays sealed while someone is hunted and reopens as soon as nobody is.
+        this.prince.setLairSealed(this.hunted != null);
         return this.hunted != null;
     }
 

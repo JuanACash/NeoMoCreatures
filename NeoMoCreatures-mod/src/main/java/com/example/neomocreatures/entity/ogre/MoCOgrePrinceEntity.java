@@ -1,11 +1,18 @@
 package com.example.neomocreatures.entity.ogre;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -42,9 +49,15 @@ public abstract class MoCOgrePrinceEntity extends MoCOgreEntity {
     private static final int XP_REWARD = 300;
     private static final int NETHERITE_SCRAP_MIN = 1;
     private static final int NETHERITE_SCRAP_MAX = 4;
+    /** Players this close to a prince always see its health bar, even just outside the lair's circle. */
+    private static final double BOSS_BAR_RANGE = 24.0D;
 
     @Nullable
     private PrinceLair lair;
+    private LairGate gate = LairGate.none();
+
+    private final ServerBossEvent bossEvent = new ServerBossEvent(
+            this.getDisplayName(), this.getBossBarColor(), BossEvent.BossBarOverlay.PROGRESS);
 
     /** Original ogre type for the two-headed, hammer-wielding variant. */
     private static final int TWO_HEADED_TYPE = 2;
@@ -61,7 +74,8 @@ public abstract class MoCOgrePrinceEntity extends MoCOgreEntity {
                 .add(Attributes.MAX_HEALTH, maxHealth)
                 .add(Attributes.ARMOR, ARMOR)
                 .add(Attributes.ATTACK_DAMAGE, attackDamage)
-                .add(Attributes.SCALE, SCALE);
+                .add(Attributes.SCALE, SCALE)
+                .add(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 1.0D);
     }
 
     /** Always two-headed: also correct when spawned from a structure template, which skips finalizeSpawn. */
@@ -70,10 +84,11 @@ public abstract class MoCOgrePrinceEntity extends MoCOgreEntity {
         return TWO_HEADED_TYPE;
     }
 
-    /** Princes ignore arrows and fire damage; every other damage source still hurts them. */
+    /** Princes ignore arrows, fire and explosion damage; every other damage source still hurts them. */
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
-        return super.isInvulnerableTo(source) || isArrow(source) || source.is(DamageTypeTags.IS_FIRE);
+        return super.isInvulnerableTo(source) || isArrow(source)
+                || source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_EXPLOSION);
     }
 
     /** Tridents extend AbstractArrow but are not arrows, so they are excluded on purpose. */
@@ -103,6 +118,24 @@ public abstract class MoCOgrePrinceEntity extends MoCOgreEntity {
         this.lair = new PrinceLair(center, radius);
     }
 
+    public void assignGate(List<BlockPos> cells) {
+        this.gate = new LairGate(cells);
+    }
+
+    /** Seals or reopens the lair's doorway. Does nothing on the client. */
+    public void setLairSealed(boolean sealed) {
+        if (this.level() instanceof ServerLevel serverLevel) {
+            this.gate.setSealed(serverLevel, sealed);
+        }
+    }
+
+    /** A dead prince never keeps its lair sealed. */
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        this.setLairSealed(false);
+    }
+
     /** Lazily created at the current position so princes from any spawn path always have an arena. */
     public PrinceLair getLair() {
         if (this.lair == null) {
@@ -125,12 +158,14 @@ public abstract class MoCOgrePrinceEntity extends MoCOgreEntity {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         this.getLair().save(tag);
+        this.gate.save(tag);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.lair = PrinceLair.load(tag);
+        this.gate = LairGate.load(tag);
     }
 
     /** Every melee attack lands with the same rubble sound as the ground smash. */
@@ -175,6 +210,56 @@ public abstract class MoCOgrePrinceEntity extends MoCOgreEntity {
     @Override
     protected int getBaseExperienceReward() {
         return XP_REWARD;
+    }
+
+    /** Colour of this prince's health bar. */
+    protected abstract BossEvent.BossBarColor getBossBarColor();
+
+    /** The bar is only shown to players inside the lair, and refreshed along with the prince's health. */
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        this.updateBossBarViewers();
+        this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
+    }
+
+    /** The bar shows for anyone fighting this prince: inside its lair, close to it, or hunted by it. */
+    private boolean isEngaged(ServerPlayer player) {
+        return this.isInsideLair(player)
+                || this.distanceToSqr(player) <= BOSS_BAR_RANGE * BOSS_BAR_RANGE
+                || this.getTarget() == player;
+    }
+
+    private void updateBossBarViewers() {
+        for (ServerPlayer viewer : new ArrayList<>(this.bossEvent.getPlayers())) {
+            if (viewer.level() != this.level() || !this.isEngaged(viewer)) {
+                this.bossEvent.removePlayer(viewer);
+            }
+        }
+        for (ServerPlayer player : ((ServerLevel) this.level()).players()) {
+            if (this.isEngaged(player)) {
+                this.bossEvent.addPlayer(player);
+            }
+        }
+    }
+
+    @Override
+    public void setCustomName(@Nullable Component name) {
+        super.setCustomName(name);
+        this.bossEvent.setName(this.getDisplayName());
+    }
+
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        super.remove(reason);
+        this.bossEvent.removeAllPlayers();
+    }
+
+    /** Fires even when this dimension is no longer ticking, so the bar never stays stuck on a player's screen. */
+    @Override
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        this.bossEvent.removePlayer(player);
     }
 
 }

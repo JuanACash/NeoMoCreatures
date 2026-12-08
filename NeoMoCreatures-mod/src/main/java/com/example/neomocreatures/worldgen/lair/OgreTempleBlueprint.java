@@ -1,5 +1,8 @@
 package com.example.neomocreatures.worldgen.lair;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.example.neomocreatures.entity.ogre.MoCOgrePrinceEntity;
 import com.example.neomocreatures.init.ModEntities;
 
@@ -283,4 +286,20 @@ public final class OgreTempleBlueprint implements LairBlueprint {
         }
         canvas.set(x, lanternY, z, LairPalette.hangingLantern());
     }
+
+    /** The inner end of the pointed-arch portal. */
+    @Override
+    public List<BlockPos> gateCells() {
+        List<BlockPos> cells = new ArrayList<>();
+        int innerZ = -(INNER_HALF + 1);
+        int doorTopY = DOOR_STRAIGHT_HEIGHT + DOOR_HALF_WIDTH;
+        for (int y = 1; y <= doorTopY; y++) {
+            int half = DOOR_HALF_WIDTH - Math.max(0, y - DOOR_STRAIGHT_HEIGHT);
+            for (int x = -half; x <= half; x++) {
+                cells.add(new BlockPos(x, y, innerZ));
+            }
+        }
+        return cells;
+    }
+
 }

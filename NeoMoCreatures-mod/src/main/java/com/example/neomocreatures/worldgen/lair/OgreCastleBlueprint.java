@@ -1,5 +1,8 @@
 package com.example.neomocreatures.worldgen.lair;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.example.neomocreatures.entity.ogre.MoCOgrePrinceEntity;
 import com.example.neomocreatures.init.ModEntities;
 
@@ -142,6 +145,24 @@ public final class OgreCastleBlueprint implements LairBlueprint {
             canvas.fill(spot.x(), lanternY + 1, spot.z(), spot.x(), HALL_CEILING_Y, spot.z(), LairPalette.chain());
             canvas.set(spot.x(), lanternY, spot.z(), LairPalette.hangingLantern());
         }
+    }
+
+    /** The throne door, sealed once a player is inside the hall. */
+    @Override
+    public List<BlockPos> gateCells() {
+        List<BlockPos> cells = new ArrayList<>();
+        for (int x = -THRONE_DOOR_HALF_WIDTH; x <= THRONE_DOOR_HALF_WIDTH; x++) {
+            cells.add(new BlockPos(x, 1, KEEP_HALF));
+            cells.add(new BlockPos(x, 2, KEEP_HALF));
+        }
+        cells.add(new BlockPos(0, 3, KEEP_HALF));
+        return cells;
+    }
+
+    /** The fight starts inside the hall, not in the courtyard. */
+    @Override
+    public int arenaRadius() {
+        return HALL_HALF - 1;
     }
 
 }
