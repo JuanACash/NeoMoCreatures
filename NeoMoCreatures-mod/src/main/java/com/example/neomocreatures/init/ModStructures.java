@@ -3,6 +3,8 @@ package com.example.neomocreatures.init;
 import com.example.neomocreatures.NeoMoCreatures;
 import com.example.neomocreatures.worldgen.PlatformChasmPiece;
 import com.example.neomocreatures.worldgen.PlatformChasmStructure;
+import com.example.neomocreatures.worldgen.lair.OgreLairPiece;
+import com.example.neomocreatures.worldgen.lair.OgreLairStructure;
 import com.example.neomocreatures.worldgen.lair.OgreTemplePiece;
 import com.example.neomocreatures.worldgen.lair.OgreTempleStructure;
 
@@ -33,6 +35,13 @@ public final class ModStructures {
     public static final DeferredHolder<StructurePieceType, StructurePieceType> OGRE_TEMPLE_PIECE =
             STRUCTURE_PIECES.register("ogre_temple",
                     () -> (StructurePieceType.ContextlessType) OgreTemplePiece::new);
+
+    public static final DeferredHolder<StructureType<?>, StructureType<OgreLairStructure>> OGRE_LAIR =
+            STRUCTURE_TYPES.register("ogre_lair", () -> () -> OgreLairStructure.CODEC);
+
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> OGRE_LAIR_PIECE =
+            STRUCTURE_PIECES.register("ogre_lair",
+                    () -> (StructurePieceType.ContextlessType) OgreLairPiece::new);
 
     private ModStructures() {
     }

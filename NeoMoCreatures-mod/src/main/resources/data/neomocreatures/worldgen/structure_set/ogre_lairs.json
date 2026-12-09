@@ -1,0 +1,16 @@
+{
+  "structures": [
+    { "structure": "neomocreatures:ogre_castle", "weight": 1 },
+    { "structure": "neomocreatures:ogre_coliseum", "weight": 1 }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 12,
+    "separation": 7,
+    "salt": 1481726194,
+    "exclusion_zone": {
+      "other_set": "neomocreatures:ogre_temple",
+      "chunk_count": 5
+    }
+  }
+}

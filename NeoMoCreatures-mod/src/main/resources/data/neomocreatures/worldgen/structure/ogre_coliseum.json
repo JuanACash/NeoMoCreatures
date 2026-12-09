@@ -1,0 +1,8 @@
+{
+  "type": "neomocreatures:ogre_lair",
+  "kind": "coliseum",
+  "biomes": "#neomocreatures:has_ogre_coliseum",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}
