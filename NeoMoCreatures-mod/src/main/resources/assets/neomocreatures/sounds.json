@@ -62,7 +62,22 @@
   "moc_elephant.ambient_baby": { "sounds": ["neomocreatures:moc_elephant/elephant_calf1", "neomocreatures:moc_elephant/elephant_calf2"] },
   "moc_elephant.hurt": { "sounds": ["neomocreatures:moc_elephant/elephant_hurt1", "neomocreatures:moc_elephant/elephant_hurt2"] },
   "moc_elephant.death": { "sounds": ["neomocreatures:moc_elephant/elephant_dying"] },
-
+  "moc_chimpanzee.ambient": {
+    "sounds": [
+      "neomocreatures:moc_chimpanzee/chimpanzee_idle1",
+      "neomocreatures:moc_chimpanzee/chimpanzee_idle2"
+    ]
+  },
+  "moc_chimpanzee.hurt": {
+    "sounds": [
+      "neomocreatures:moc_chimpanzee/chimpanzee_hurt1"
+    ]
+  },
+  "moc_chimpanzee.death": {
+    "sounds": [
+      "neomocreatures:moc_chimpanzee/chimpanzee_death"
+    ]
+  },
   "moc_big_cat.ambient": {
     "sounds": [
       "neomocreatures:moc_big_cat/lion_grunt1",

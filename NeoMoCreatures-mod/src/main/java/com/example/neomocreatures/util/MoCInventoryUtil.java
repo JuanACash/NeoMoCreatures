@@ -8,6 +8,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,6 +28,19 @@ public final class MoCInventoryUtil {
     public static void shrinkUnlessCreative(Player player, ItemStack stack) {
         if (!player.getAbilities().instabuild) {
             stack.shrink(1);
+        }
+    }
+
+    /** Consumes one item and hands back a leftover (e.g. the bowl of a stew); does nothing in creative. */
+    public static void shrinkAndReturn(Player player, InteractionHand hand, ItemStack stack, ItemStack leftover) {
+        if (player.getAbilities().instabuild) {
+            return;
+        }
+        stack.shrink(1);
+        if (stack.isEmpty()) {
+            player.setItemInHand(hand, leftover);
+        } else if (!player.getInventory().add(leftover)) {
+            player.drop(leftover, false);
         }
     }
 

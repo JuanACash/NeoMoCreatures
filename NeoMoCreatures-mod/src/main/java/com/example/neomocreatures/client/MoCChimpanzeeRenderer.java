@@ -19,13 +19,16 @@ public class MoCChimpanzeeRenderer extends MobRenderer<MoCChimpanzeeEntity, MoCC
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(NeoMoCreatures.MODID, "textures/entity/moc_chimpanzee/chimpanzee.png");
 
+    private static final ResourceLocation BABY_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(NeoMoCreatures.MODID, "textures/entity/moc_chimpanzee/chimpanzee_baby.png");
+
     public MoCChimpanzeeRenderer(EntityRendererProvider.Context context) {
         super(context, new MoCChimpanzeeModel(context.bakeLayer(MOC_CHIMPANZEE_LAYER)), 0.5F);
     }
 
     @Override
     public ResourceLocation getTextureLocation(MoCChimpanzeeEntity entity) {
-        return TEXTURE;
+        return entity.isBaby() ? BABY_TEXTURE : TEXTURE;
     }
 
     @Override

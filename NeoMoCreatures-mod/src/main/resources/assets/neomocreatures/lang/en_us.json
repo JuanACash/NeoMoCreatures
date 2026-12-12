@@ -127,6 +127,7 @@
   "neomocreatures.configuration.spawn.wyvern_spawns_lair": "Wyvern (Lair) Spawn Weight",
   "neomocreatures.configuration.spawn.wyvern_mother_spawns_lair": "Wyvern (Lair, Mother) Spawn Weight",
   "neomocreatures.configuration.spawn.wyvern_tier2_spawns_lair": "Wyvern (Lair, Tier 2) Spawn Weight",
+  "neomocreatures.configuration.spawn.chimpanzee_spawns": "Chimpanzee Spawn Weight",
   "neomocreatures.configuration.sounds": "Sound Config",
   "neomocreatures.configuration.sound.moc_horse": "Horse Volume",
   "neomocreatures.configuration.sound.moc_horse_mob": "Horse Mob Volume",

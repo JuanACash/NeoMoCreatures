@@ -11,6 +11,7 @@ import static com.example.neomocreatures.init.ModEntities.MOC_BOAR;
 import static com.example.neomocreatures.init.ModEntities.MOC_BUNNY;
 import static com.example.neomocreatures.init.ModEntities.MOC_BUTTERFLY;
 import static com.example.neomocreatures.init.ModEntities.MOC_CAVE_OGRE;
+import static com.example.neomocreatures.init.ModEntities.MOC_CHIMPANZEE;
 import static com.example.neomocreatures.init.ModEntities.MOC_COD;
 import static com.example.neomocreatures.init.ModEntities.MOC_CRAB;
 import static com.example.neomocreatures.init.ModEntities.MOC_CRICKET;
@@ -108,6 +109,7 @@ public final class ModSpawnPlacements {
         place(event, MOC_BIG_CAT.get(), SpawnPlacementTypes.ON_GROUND, animalRules());
         place(event, MOC_KOMODO_DRAGON.get(), SpawnPlacementTypes.ON_GROUND, animalRules());
         place(event, MOC_FOX.get(), SpawnPlacementTypes.ON_GROUND, animalRules());
+        place(event, MOC_CHIMPANZEE.get(), SpawnPlacementTypes.ON_GROUND, animalRules());
         place(event, MOC_RACCOON.get(), SpawnPlacementTypes.ON_GROUND, animalRules());
         place(event, MOC_TURKEY.get(), SpawnPlacementTypes.ON_GROUND, animalRules());
         place(event, MOC_GOAT.get(), SpawnPlacementTypes.ON_GROUND, animalRules());

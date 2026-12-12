@@ -27,6 +27,7 @@ public final class SpawnConfig {
         DEFAULT_WEIGHTS.put("bunny_spawns_overworld", 10);
         DEFAULT_WEIGHTS.put("bunny_spawns_wyvernlair", 3);
         DEFAULT_WEIGHTS.put("butterfly_spawns", 15);
+        DEFAULT_WEIGHTS.put("chimpanzee_spawns", 20);
         DEFAULT_WEIGHTS.put("cod_spawns", 10);
         DEFAULT_WEIGHTS.put("crab_spawns", 11);
         DEFAULT_WEIGHTS.put("cricket_spawns", 15);

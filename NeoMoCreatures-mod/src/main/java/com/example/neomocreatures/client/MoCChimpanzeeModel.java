@@ -38,13 +38,41 @@ public class MoCChimpanzeeModel extends HierarchicalModel<MoCChimpanzeeEntity> {
     private static final float JAW_OPEN_X_ROT = 0.08F;
     // Moves the hand backwards (+Z) relative to the arm so it does not reach forward.
     private static final float HAND_BACK_OFFSET = 1.5F;
+    private static final String BABY_ON_BACK = "baby_on_back";
+    private static final String BABY_HEAD = "baby_head";
+    // Head turn of the carried baby: positive looks to the adult's right side.
+    private static final float CARRIED_BABY_HEAD_YAW = 1.0F;
+    // The carried pose is tilted like the adult's back; its bottom centre sits on the entity origin (model y = 24).
+    private static final float CARRIED_TILT_X = -0.48F;
+    private static final float CARRIED_PIVOT_Y = 20.9F;
+    private static final float CARRIED_PIVOT_Z = 1.6F;
+    // Arms point forward, clinging to the adult's shoulders.
+    private static final String[] SIDES = {"right", "left"};
+    // Limbs of the carried baby spread sideways so hands and feet show past the adult's flanks.
+    private static final float CARRIED_ARM_SPREAD = 1.2F;
+    private static final float CARRIED_ARM_FORWARD_LEAN = -0.5F;
+    private static final String BABY_MOUTH = "baby_mouth";
+    private static final String BABY_NOSE = "baby_nose";
+    // Baby snout pivots in head space: both stay inside the face height (the head spans -4 to 4).
+    private static final float BABY_MOUTH_Y = 0.5F;
+    private static final float BABY_NOSE_Y = -0.5F;
+    private static final float CARRIED_LEG_SPREAD = 1.2F;
+    private static final float BABY_HEAD_SCALE = 1.3F;
+
 
     private final ModelPart root;
     private final ModelPart head;
+    private final ModelPart babyOnBack;
+    private final ModelPart muzzle;
+    private final ModelPart babyMouth;
+    private final ModelPart babyNose;
+    private final ModelPart browRight;
+    private final ModelPart browLeft;
     private final Limb armRight;
     private final Limb armLeft;
     private final Limb legRight;
     private final Limb legLeft;
+    private final ModelPart[] standingParts;
 
     /** Three chained joints of one limb: upper segment, lower segment and the flat end (hand or foot). */
     private record Limb(ModelPart upper, ModelPart lower, ModelPart end) { }
@@ -52,14 +80,28 @@ public class MoCChimpanzeeModel extends HierarchicalModel<MoCChimpanzeeEntity> {
     public MoCChimpanzeeModel(ModelPart root) {
         this.root = root;
         this.head = root.getChild("head");
+        scaleFaceParts(this.head);
+        this.muzzle = this.head.getChild("muzzle");
+        this.babyMouth = this.head.getChild(BABY_MOUTH);
+        this.babyNose = this.head.getChild(BABY_NOSE);
         ModelPart face = this.head.getChild("face");
-        face.xScale = FACE_SCALE * 0.99F; // slightly narrower than the head to avoid z-fighting on the sides
-        face.yScale = FACE_SCALE;
-        face.zScale = FACE_SCALE;
-        ModelPart muzzle = this.head.getChild("muzzle");
-        muzzle.xScale = FACE_SCALE;
-        muzzle.yScale = FACE_SCALE;
-        muzzle.zScale = FACE_SCALE;
+        this.browRight = face.getChild("brow_right");
+        this.browLeft = face.getChild("brow_left");
+        this.babyOnBack = root.getChild(BABY_ON_BACK);
+        this.standingParts = new ModelPart[] {
+                root.getChild("body"), this.head,
+                root.getChild("arm_right"), root.getChild("arm_left"),
+                root.getChild("thigh_right"), root.getChild("thigh_left")
+        };
+        scaleFaceParts(this.babyOnBack.getChild(BABY_HEAD));
+        // The carried baby has flat brows too: they are only a colour change in the texture.
+        ModelPart babyFace = this.babyOnBack.getChild(BABY_HEAD).getChild("face");
+        babyFace.getChild("brow_right").visible = false;
+        babyFace.getChild("brow_left").visible = false;
+        // The carried baby uses the small closed snout instead of the adult muzzle.
+        ModelPart babyHead = this.babyOnBack.getChild(BABY_HEAD);
+        babyHead.getChild("muzzle").visible = false;
+        scaleCarriedLimbEnds(this.babyOnBack);
         this.armRight = armOf(root, "right");
         this.armLeft = armOf(root, "left");
         this.legRight = legOf(root, "right");
@@ -89,16 +131,51 @@ public class MoCChimpanzeeModel extends HierarchicalModel<MoCChimpanzeeEntity> {
         part.zScale = FACE_SCALE;
     }
 
+    private static void setUniformScale(ModelPart part, float scale) {
+        part.xScale = scale;
+        part.yScale = scale;
+        part.zScale = scale;
+    }
+
+    /** Scales the face and muzzle of a head modelled with the shared head layout. */
+    private static void scaleFaceParts(ModelPart head) {
+        ModelPart face = head.getChild("face");
+        face.xScale = FACE_SCALE * 0.99F; // slightly narrower than the head to avoid z-fighting on the sides
+        face.yScale = FACE_SCALE;
+        face.zScale = FACE_SCALE;
+        scaleToTexels(head.getChild("muzzle"));
+        scaleToTexels(head.getChild(BABY_MOUTH));
+        scaleToTexels(head.getChild(BABY_NOSE));
+    }
+
+    /** Babies have flat brows and a small closed snout instead of the adult muzzle and jaw. */
+    private void applyBabyFace(boolean baby) {
+        this.browRight.visible = !baby;
+        this.browLeft.visible = !baby;
+        this.muzzle.visible = !baby;
+        this.babyMouth.visible = baby;
+        this.babyNose.visible = baby;
+    }
+
+    /** Hands and feet of the carried baby are modelled in texels, so they need the same rescale as the adult's. */
+    private static void scaleCarriedLimbEnds(ModelPart baby) {
+        for (String side : SIDES) {
+            scaleToTexels(baby.getChild("baby_arm_" + side).getChild("baby_hand_" + side));
+            scaleToTexels(baby.getChild("baby_leg_" + side).getChild("baby_foot_" + side));
+        }
+    }
+
     public static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
         addBody(root);
-        addHead(root);
+        addHead(root, "head", PartPose.offset(0F, 3F, -5F));
         addArm(root, "right", -1);
         addArm(root, "left", 1);
         addLeg(root, "right", -1);
         addLeg(root, "left", 1);
+        addBabyOnBack(root);
 
         return LayerDefinition.create(mesh, TEXTURE_WIDTH, TEXTURE_HEIGHT);
     }
@@ -112,10 +189,10 @@ public class MoCChimpanzeeModel extends HierarchicalModel<MoCChimpanzeeEntity> {
                 PartPose.ZERO);
     }
 
-    private static void addHead(PartDefinition root) {
-        PartDefinition head = root.addOrReplaceChild("head",
+    private static void addHead(PartDefinition parent, String name, PartPose pose) {
+        PartDefinition head = parent.addOrReplaceChild(name,
                 CubeListBuilder.create().texOffs(50, 0).addBox(-4F, -4F, -4F, 8, 8, 8),
-                PartPose.offset(0F, 3F, -5F));
+                pose);
         // The muzzle pivots at its top-back edge so it points slightly downwards; the jaw follows it.
         // Muzzle pieces are modelled in texels (scaled by FACE_SCALE in the constructor): 8x6x6 and 8x4x6.
         PartDefinition muzzle = head.addOrReplaceChild("muzzle",
@@ -132,6 +209,7 @@ public class MoCChimpanzeeModel extends HierarchicalModel<MoCChimpanzeeEntity> {
                 CubeListBuilder.create().texOffs(70, 23).addBox(0F, -2.5F, -2F, 1, 5, 4),
                 PartPose.offsetAndRotation(4F, -0.25F, 0.75F, 0F, 0.5F, 0.1F));
         addFace(head);
+        addBabySnout(head);
     }
 
     /**
@@ -151,6 +229,55 @@ public class MoCChimpanzeeModel extends HierarchicalModel<MoCChimpanzeeEntity> {
         face.addOrReplaceChild("brow_left",
                 CubeListBuilder.create().texOffs(68, 38).addBox(1F, 2F, -3F, 6, 2, 2),
                 PartPose.ZERO);
+    }
+
+    /**
+     * Baby snout: one closed mouth piece (upper lip, lower lip and chin) with a thinner nose above it,
+     * all inside the face height.
+     * Modelled in texels, so the constructor rescales them with FACE_SCALE.
+     */
+    private static void addBabySnout(PartDefinition head) {
+        head.addOrReplaceChild(BABY_MOUTH,
+                CubeListBuilder.create().texOffs(24, 34).addBox(-4F, 0F, -4F, 8, 6, 4),
+                PartPose.offset(0F, BABY_MOUTH_Y, -4F));
+        head.addOrReplaceChild(BABY_NOSE,
+                CubeListBuilder.create().texOffs(24, 46).addBox(-3F, 0F, -2F, 6, 2, 2),
+                PartPose.offset(0F, BABY_NOSE_Y, -4F));
+    }
+
+    /** Pose of a baby carried on an adult's back; it replaces the standing parts while the baby is a passenger. */
+    private static void addBabyOnBack(PartDefinition root) {
+        PartDefinition baby = root.addOrReplaceChild(BABY_ON_BACK, CubeListBuilder.create(),
+                PartPose.offsetAndRotation(0F, CARRIED_PIVOT_Y, CARRIED_PIVOT_Z, CARRIED_TILT_X, 0F, 0F));
+        baby.addOrReplaceChild("baby_torso",
+                CubeListBuilder.create().texOffs(0, 0).addBox(-4.5F, -3.5F, -8F, 9, 7, 16),
+                PartPose.ZERO);
+        addHead(baby, BABY_HEAD, PartPose.offsetAndRotation(0F, -6F, -9F, 0F, CARRIED_BABY_HEAD_YAW, 0F));
+        addBabyArm(baby, "right", -1);
+        addBabyArm(baby, "left", 1);
+        addBabyLeg(baby, "right", -1);
+        addBabyLeg(baby, "left", 1);
+    }
+
+    private static void addBabyArm(PartDefinition baby, String side, int sign) {
+        PartDefinition arm = baby.addOrReplaceChild("baby_arm_" + side,
+                CubeListBuilder.create().texOffs(82, 0).addBox(-3F, 0F, -3F, 6, 7, 6),
+                PartPose.offsetAndRotation(sign * 6F, 1F, -5.5F,
+                        CARRIED_ARM_FORWARD_LEAN, 0F, -sign * CARRIED_ARM_SPREAD));
+        // Hand pad modelled in texels, like the adult one (rescaled in the constructor).
+        arm.addOrReplaceChild("baby_hand_" + side,
+                CubeListBuilder.create().texOffs(0, 64).addBox(-4F, 0F, -5F, 8, 4, 10),
+                PartPose.offset(0F, 7F, 0F));
+    }
+
+    private static void addBabyLeg(PartDefinition baby, String side, int sign) {
+        PartDefinition leg = baby.addOrReplaceChild("baby_leg_" + side,
+                CubeListBuilder.create().texOffs(24, 23).addBox(-2.5F, 0F, -2.5F, 5, 5, 5),
+                PartPose.offsetAndRotation(sign * 6F, 1F, 5F, 0.3F, 0F, -sign * CARRIED_LEG_SPREAD));
+        // Foot pad modelled in texels, like the adult one (rescaled in the constructor).
+        leg.addOrReplaceChild("baby_foot_" + side,
+                CubeListBuilder.create().texOffs(0, 80).addBox(-4F, 0F, -6F, 8, 4, 12),
+                PartPose.offset(0F, 5F, 0F));
     }
 
     private static void addArm(PartDefinition root, String side, int sign) {
@@ -192,6 +319,16 @@ public class MoCChimpanzeeModel extends HierarchicalModel<MoCChimpanzeeEntity> {
     @Override
     public void setupAnim(MoCChimpanzeeEntity entity, float limbSwing, float limbSwingAmount,
                           float ageInTicks, float netHeadYaw, float headPitch) {
+        boolean carried = entity.isCarried();
+        for (ModelPart part : this.standingParts) {
+            part.visible = !carried;
+        }
+        this.babyOnBack.visible = carried;
+        if (carried) {
+            return;
+        }
+        applyBabyFace(entity.isBaby());
+        setUniformScale(this.head, entity.isBaby() ? BABY_HEAD_SCALE : 1F);
         this.head.yRot = netHeadYaw * Mth.DEG_TO_RAD;
         this.head.xRot = headPitch * Mth.DEG_TO_RAD;
 

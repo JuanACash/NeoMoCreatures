@@ -1,0 +1,13 @@
+{
+  "type": "neomocreatures:config_spawns",
+  "option": "chimpanzee_spawns",
+  "biomes": "#neomocreatures:spawns/chimpanzee",
+  "spawners": [
+    {
+      "type": "neomocreatures:moc_chimpanzee",
+      "weight": 20,
+      "minCount": 4,
+      "maxCount": 6
+    }
+  ]
+}
