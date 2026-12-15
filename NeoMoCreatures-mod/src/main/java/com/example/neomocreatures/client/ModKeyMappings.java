@@ -2,18 +2,16 @@ package com.example.neomocreatures.client;
 
 import com.example.neomocreatures.network.AscendInputPayload;
 import com.example.neomocreatures.network.DescendInputPayload;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
-
-import com.mojang.blaze3d.platform.InputConstants;
 
 public class ModKeyMappings {
 
@@ -24,8 +22,16 @@ public class ModKeyMappings {
             "key.categories.neomocreatures"
     );
 
+    public static final KeyMapping CHIMPANZEE_BACKPACK = new KeyMapping(
+            "key.neomocreatures.chimpanzee_backpack",
+            InputConstants.Type.KEYSYM,
+            InputConstants.KEY_B,
+            "key.categories.neomocreatures"
+    );
+
     public static void register(RegisterKeyMappingsEvent event) {
         event.register(DESCEND);
+        event.register(CHIMPANZEE_BACKPACK);
     }
 
     @EventBusSubscriber(modid = "neomocreatures", value = Dist.CLIENT)

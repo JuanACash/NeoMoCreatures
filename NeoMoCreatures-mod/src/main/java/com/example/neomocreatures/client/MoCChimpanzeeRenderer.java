@@ -4,8 +4,10 @@ import com.example.neomocreatures.NeoMoCreatures;
 import com.example.neomocreatures.entity.chimpanzee.MoCChimpanzeeEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.network.chat.Component;
@@ -29,6 +31,27 @@ public class MoCChimpanzeeRenderer extends MobRenderer<MoCChimpanzeeEntity, MoCC
     @Override
     public ResourceLocation getTextureLocation(MoCChimpanzeeEntity entity) {
         return entity.isBaby() ? BABY_TEXTURE : TEXTURE;
+    }
+
+    @Override
+    protected void setupRotations(MoCChimpanzeeEntity entity, PoseStack poseStack, float bob, float yBodyRot,
+                                  float partialTick, float scale) {
+        // On a player's back the chimpanzee uses its own lagging heading instead of the player's body yaw.
+        float bodyYaw = entity.isOnPlayerBack() ? entity.getClingYaw(partialTick) : yBodyRot;
+        super.setupRotations(entity, poseStack, bob, bodyYaw, partialTick, scale);
+    }
+
+    @Override
+    public boolean shouldRender(MoCChimpanzeeEntity entity, Frustum frustum, double camX, double camY, double camZ) {
+        return !isOnCameraBackInFirstPerson(entity) && super.shouldRender(entity, frustum, camX, camY, camZ);
+    }
+
+    /** The chimpanzee clinging to the local player is hidden from their own first-person view. */
+    private static boolean isOnCameraBackInFirstPerson(MoCChimpanzeeEntity entity) {
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft.options.getCameraType().isFirstPerson()
+                && entity.getVehicle() != null
+                && entity.getVehicle() == minecraft.getCameraEntity();
     }
 
     @Override

@@ -1,23 +1,39 @@
 package com.example.neomocreatures.entity.chimpanzee;
 
+import java.util.UUID;
 import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
 import com.example.neomocreatures.entity.AgeGrowthScaler;
+import com.example.neomocreatures.entity.EquippedPet;
 import com.example.neomocreatures.entity.GrowthScaled;
+import com.example.neomocreatures.entity.StorablePet;
 import com.example.neomocreatures.entity.ai.ConditionalPanicGoal;
+import com.example.neomocreatures.entity.ai.OwnerDefense;
 import com.example.neomocreatures.entity.chimpanzee.ai.ClimbOnAdultGoal;
+import com.example.neomocreatures.entity.chimpanzee.ai.ClingToPlayerGoal;
+import com.example.neomocreatures.entity.chimpanzee.ai.FollowOwnerAdultGoal;
 import com.example.neomocreatures.entity.chimpanzee.ai.RideAdultGoal;
 import com.example.neomocreatures.init.ModEntities;
 import com.example.neomocreatures.init.ModItems;
 import com.example.neomocreatures.init.ModSounds;
+import com.example.neomocreatures.init.ModTags;
 import com.example.neomocreatures.util.MoCInventoryUtil;
 import com.example.neomocreatures.util.MoCLootUtil;
 import com.example.neomocreatures.util.NamingHelper;
+import com.example.neomocreatures.util.PetInteractionUtil;
+import com.example.neomocreatures.util.PetStorageTags;
 
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -39,6 +55,7 @@ import net.minecraft.world.entity.ai.goal.FollowParentGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.player.Player;
@@ -46,6 +63,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Chimpanzee: planned for the original Mo' Creatures but never released, so
@@ -59,22 +77,38 @@ import net.minecraft.world.level.ServerLevelAccessor;
  * <p>
  * A baby can ride an adult's back as a regular passenger; see {@link #isCarried()}.
  */
-public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled {
+public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled, StorablePet, EquippedPet {
 
     private static final int GROWTH_TICKS = 24000;
     private static final float BABY_SCALE = 0.3F;
     private static final float ADULT_SCALE = 0.65F;
     private static final float BABY_FLEE_DISTANCE = 6.0F;
     private static final float HURT_VOLUME_MULTIPLIER = 1.5F;
+    public static final String AMULET_KEY = "Chimpanzee";
+
+    private static final double FOLLOW_SPEED = 1.1D;
+    private static final float FOLLOW_START_DISTANCE = 8.0F;
+    private static final float FOLLOW_STOP_DISTANCE = 2.0F;
 
     // Chance that a freshly spawned adult carries a baby on its back.
     private static final float BABY_ON_BACK_CHANCE = 0.25F;
     // Chance that a wild spawn (natural or chunk generation) is a baby of a random age.
     private static final float WILD_BABY_CHANCE = 0.25F;
 
+    private static final String TAG_RESUME_ON_BACK = "ResumeOnOwnerBack";
+    private static final double RESUME_MAX_DISTANCE_SQR = 16.0D * 16.0D;
+    // Ticks to wait after the owner joins, so their client already knows this chimpanzee.
+    private static final int RESUME_DELAY_TICKS = 0;
+
     // Back attachment of the carrier in blocks at scale 1; multiplied by the carrier's scale.
     private static final float CARRIED_BACK_HEIGHT = 0.89F;
     private static final float CARRIED_BACK_BEHIND = 0.4F;
+    // Clinging to a player's back by stretched arms: the hands rest on the shoulders and the body
+    // hangs behind the player. The two "units" values are in model units (1/16 block at the chimpanzee's scale).
+    private static final float PLAYER_SHOULDER_HEIGHT = 1.35F;
+    private static final float CLING_HAND_UNITS = 21.5F;
+    private static final float CLING_DISTANCE_UNITS = 13.0F;
+    private static final float CROUCH_DROP = 0.2F;
     private static final int CLIMB_COOLDOWN_TICKS = 600;
     private static final double CLIMB_SPEED = 1.2D;
     private static final double CLIMB_SEARCH_RANGE = 10.0D;
@@ -82,6 +116,7 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled {
     private static final int CARRY_MAX_AGE = -GROWTH_TICKS / 2;
 
     private int climbCooldown;
+    private boolean resumeOnOwnerBack;
 
     private final AgeGrowthScaler growth =
             new AgeGrowthScaler(GROWTH_TICKS, BABY_SCALE / ADULT_SCALE, ADULT_SCALE);
@@ -89,6 +124,14 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled {
     public MoCChimpanzeeEntity(EntityType<? extends MoCChimpanzeeEntity> type, Level level) {
         super(type, level);
     }
+
+    private static final EntityDataAccessor<Integer> DATA_CHEST_COUNT =
+            SynchedEntityData.defineId(MoCChimpanzeeEntity.class, EntityDataSerializers.INT);
+
+    private final ChimpanzeeChestStorage chestStorage = new ChimpanzeeChestStorage();
+    // Heading used to hang behind the player; it lags the player's body yaw while the player rides.
+    private float clingYaw;
+    private float clingYawO;
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
@@ -120,8 +163,85 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled {
 
     /** A free adult can carry a baby; a tamed adult only carries babies that are tamed too. */
     public boolean canCarry(MoCChimpanzeeEntity baby) {
-        boolean free = !this.isBaby() && this.isAlive() && !this.isVehicle();
+        boolean free = !this.isBaby() && this.isAlive() && !this.isVehicle() && !this.hasChests();
         return free && (!this.isTame() || baby.isTame());
+    }
+
+    // ---------------------------------------------------------------------
+    // Storage chests
+    // ---------------------------------------------------------------------
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_CHEST_COUNT, 0);
+    }
+
+    public int getChestCount() {
+        return this.entityData.get(DATA_CHEST_COUNT);
+    }
+
+    private void setChestCount(int count) {
+        this.entityData.set(DATA_CHEST_COUNT, count);
+    }
+
+    public boolean hasChests() {
+        return getChestCount() > 0;
+    }
+
+    /** Chest item: adds one chest to a tamed adult chimpanzee of the player. */
+    private boolean tryEquipChest(Player player, ItemStack stack) {
+        boolean canWear = this.isTame() && this.isOwnedBy(player) && !this.isBaby();
+        if (!stack.is(Items.CHEST) || !canWear || getChestCount() >= ChimpanzeeChestStorage.MAX_CHESTS) {
+            return false;
+        }
+        if (!this.level().isClientSide) {
+            // A baby on the back would be in the chest's way, so it climbs down.
+            this.ejectPassengers();
+            setChestCount(getChestCount() + 1);
+            this.playSound(SoundEvents.DONKEY_CHEST, 1.0F, 1.0F);
+            MoCInventoryUtil.shrinkUnlessCreative(player, stack);
+        }
+        return true;
+    }
+
+    /** Sneak + right click opens the chests; only the owner, so nobody can steal the contents. */
+    private boolean tryOpenChest(Player player) {
+        if (!hasChests() || !this.isOwnedBy(player) || !player.isSecondaryUseActive()) {
+            return false;
+        }
+        if (player instanceof ServerPlayer serverPlayer) {
+            openChestMenu(serverPlayer);
+        }
+        return true;
+    }
+
+    /** Opens the chests for the player; used by the sneak + right click and by the backpack key. */
+    public void openChestMenu(ServerPlayer player) {
+        Component title = this.hasCustomName()
+                ? this.getDisplayName().copy().append(" Storage")
+                : Component.literal("Chimpanzee Storage");
+        this.chestStorage.openMenu(player, getChestCount(), title);
+    }
+
+    @Override
+    public void dropAllEquipment() {
+        this.chestStorage.dropAll(getChestCount(), this::spawnAtLocation);
+        setChestCount(0);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        this.chestStorage.save(tag, getChestCount(), this.registryAccess());
+        tag.putBoolean(TAG_RESUME_ON_BACK, this.resumeOnOwnerBack);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        setChestCount(this.chestStorage.load(tag, this.registryAccess()));
+        this.resumeOnOwnerBack = tag.getBoolean(TAG_RESUME_ON_BACK);
     }
 
     public void startClimbCooldown() {
@@ -155,6 +275,109 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled {
     }
 
     // ---------------------------------------------------------------------
+    // Clinging to a player's back
+    // ---------------------------------------------------------------------
+
+    /** True while this chimpanzee rides a player's back. */
+    public boolean isOnPlayerBack() {
+        return this.getVehicle() instanceof Player;
+    }
+
+    /**
+     * The player offers its passenger point at the top of its hitbox; this offset moves the
+     * chimpanzee down and behind the player so it ends up on the back.
+     */
+    @Override
+    public Vec3 getVehicleAttachmentPoint(Entity vehicle) {
+        Vec3 base = super.getVehicleAttachmentPoint(vehicle);
+        if (!(vehicle instanceof Player player)) {
+            return base;
+        }
+        float unit = this.getScale() / 16.0F;
+        float height = PLAYER_SHOULDER_HEIGHT - CLING_HAND_UNITS * unit
+                - (player.isCrouching() ? CROUCH_DROP : 0.0F);
+        float behind = CLING_DISTANCE_UNITS * unit;
+        float yaw = this.clingYaw * Mth.DEG_TO_RAD;
+        return new Vec3(
+                base.x - Mth.sin(yaw) * behind,
+                base.y + player.getBbHeight() - height,
+                base.z + Mth.cos(yaw) * behind);
+    }
+
+    @Override
+    public void rideTick() {
+        // The heading is updated first so the position computed in super.rideTick() already uses it.
+        if (this.getVehicle() instanceof Player player) {
+            updateClingYaw(player);
+        }
+        super.rideTick();
+        if (this.getVehicle() instanceof Player) {
+            faceClingYaw();
+        }
+    }
+
+    /** Heading of the chimpanzee on a player's back, interpolated for rendering. */
+    public float getClingYaw(float partialTick) {
+        return Mth.rotLerp(partialTick, this.clingYawO, this.clingYaw);
+    }
+
+    /**
+     * On foot the chimpanzee follows the player's body exactly. While the player rides, small turns are
+     * ignored, bigger ones drag it along, and it settles back once the player stops turning.
+     */
+    /**
+     * The chimpanzee turns exactly with the body the player is drawn with: the mount's body while the
+     * player rides a living mount (the renderer uses it), otherwise the player's own body.
+     */
+    private void updateClingYaw(Player player) {
+        if (player.getVehicle() instanceof LivingEntity mount) {
+            this.clingYawO = mount.yBodyRotO;
+            this.clingYaw = mount.yBodyRot;
+        } else {
+            this.clingYawO = player.yBodyRotO;
+            this.clingYaw = player.yBodyRot;
+        }
+    }
+
+    private void faceClingYaw() {
+        this.setYRot(this.clingYaw);
+        this.yRotO = this.clingYawO;
+        this.setXRot(0.0F);
+        this.yBodyRot = this.clingYaw;
+        this.yBodyRotO = this.clingYawO;
+        this.yHeadRot = this.clingYaw;
+        this.yHeadRotO = this.clingYawO;
+    }
+
+    public void setResumeOnOwnerBack(boolean resume) {
+        this.resumeOnOwnerBack = resume;
+    }
+
+    /**
+     * After the owner logs back in, a chimpanzee that was on their back when they left climbs up again.
+     * It waits until the owner is online; if the owner is far away when that happens, it gives up.
+     */
+    private void resumeOnOwnerBackIfNeeded() {
+        if (!this.resumeOnOwnerBack || this.level().isClientSide || this.isPassenger()) {
+            return;
+        }
+        LivingEntity owner = this.getOwner();
+        if (owner == null) {
+            return;
+        }
+        if (!(owner instanceof Player player) || this.distanceToSqr(player) > RESUME_MAX_DISTANCE_SQR) {
+            this.resumeOnOwnerBack = false;
+            return;
+        }
+        // Boarding right at login would be lost: the player's client does not know this chimpanzee yet.
+        if (player.tickCount < RESUME_DELAY_TICKS) {
+            return;
+        }
+        this.resumeOnOwnerBack = false;
+        ChimpanzeeBackCarry.mount(this, player);
+    }
+
+    // ---------------------------------------------------------------------
     // Behaviour
     // ---------------------------------------------------------------------
 
@@ -162,10 +385,14 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(0, new RideAdultGoal(this));
+        this.goalSelector.addGoal(0, new ClingToPlayerGoal(this));
+        this.goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
         this.goalSelector.addGoal(1, new ConditionalPanicGoal(this, 1.0D, this::isBaby));
         // Babies flee from players; adults are only neutral and never flee on sight.
         this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, BABY_FLEE_DISTANCE, 1.0D, 1.2D,
                 (Predicate<LivingEntity>) target -> this.isBaby()));
+        this.goalSelector.addGoal(3, new FollowOwnerAdultGoal(this, FOLLOW_SPEED,
+                FOLLOW_START_DISTANCE, FOLLOW_STOP_DISTANCE));
         this.goalSelector.addGoal(3, new FollowParentGoal(this, 1.0D));
         this.goalSelector.addGoal(3, new ClimbOnAdultGoal(this, CLIMB_SPEED, CLIMB_SEARCH_RANGE));
         this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.0D, false));
@@ -175,6 +402,13 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled {
 
         // Neutral: the only way to get a target is being hurt.
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        // A tamed chimpanzee fights for its owner like a vanilla wolf.
+        OwnerDefense.addGoals(this.targetSelector, this);
+    }
+
+    @Override
+    public boolean wantsToAttack(LivingEntity target, LivingEntity owner) {
+        return OwnerDefense.wantsToAttack(target, owner);
     }
 
     @Override
@@ -188,6 +422,7 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled {
     @Override
     public void aiStep() {
         super.aiStep();
+        resumeOnOwnerBackIfNeeded();
         this.growth.tick(this);
         if (this.climbCooldown > 0) {
             this.climbCooldown--;
@@ -278,8 +513,17 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled {
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
-        if (this.isTame() && this.isOwnedBy(player) && stack.is(Items.BOOK)) {
-            return NamingHelper.renameWithBook(this, player);
+        InteractionResult shared = PetInteractionUtil.tryOwnerBookOrAmulet(this, player, hand, this::buildAmuletTag);
+        if (shared != InteractionResult.PASS) {
+            return shared;
+        }
+
+        if (tryToggleSitWithWhip(player, stack)) {
+            return InteractionResult.SUCCESS;
+        }
+
+        if (tryEquipChest(player, stack) || tryOpenChest(player)) {
+            return InteractionResult.SUCCESS;
         }
 
         if (!this.isTame() && !this.isBaby() && stack.is(Items.RABBIT_STEW)) {
@@ -299,7 +543,26 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled {
             return InteractionResult.SUCCESS;
         }
 
+        if (ChimpanzeeBackCarry.tryMount(this, player)) {
+            return InteractionResult.SUCCESS;
+        }
+
         return super.mobInteract(player, hand);
+    }
+
+    /** The owner's whip toggles sitting on a tamed chimpanzee. */
+    private boolean tryToggleSitWithWhip(Player player, ItemStack stack) {
+        if (!this.isTame() || !this.isOwnedBy(player) || !stack.is(ModTags.WHIPS)) {
+            return false;
+        }
+        // World changes happen on the server only.
+        if (!this.level().isClientSide) {
+            this.setOrderedToSit(!this.isOrderedToSit());
+            this.setTarget(null);
+            this.getNavigation().stop();
+            PetInteractionUtil.useWhip(this, player, stack);
+        }
+        return true;
     }
 
     private void tameBy(Player player, InteractionHand hand, ItemStack stack) {
@@ -317,6 +580,7 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled {
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, damageSource, recentlyHit);
+        dropAllEquipment();
         if (this.isBaby()) {
             return;
         }
@@ -340,4 +604,23 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled {
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
         return null; // no breeding yet
     }
+
+    // ---------------------------------------------------------------------
+    // Pet Amulet storage
+    // ---------------------------------------------------------------------
+
+    /** Snapshot used to restore this chimpanzee later from a filled Pet Amulet. */
+    private CompoundTag buildAmuletTag(UUID owner) {
+        CompoundTag tag = new CompoundTag();
+        tag.putBoolean(AMULET_KEY, true);
+        PetStorageTags.writeCommon(tag, this, owner);
+        return tag;
+    }
+
+    /** Restores the data saved by {@link #buildAmuletTag} when a Pet Amulet releases this chimpanzee. */
+    @Override
+    public void restoreFromStorage(CompoundTag tag) {
+        PetStorageTags.restoreCommon(tag, this);
+    }
+
 }

@@ -58,7 +58,19 @@ public class MoCChimpanzeeModel extends HierarchicalModel<MoCChimpanzeeEntity> {
     private static final float BABY_NOSE_Y = -0.5F;
     private static final float CARRIED_LEG_SPREAD = 1.2F;
     private static final float BABY_HEAD_SCALE = 1.3F;
-
+    private static final String CHEST_LOWER = "chest_lower";
+    private static final String CHEST_UPPER = "chest_upper";
+    // Same chest texture as the wyvern: modelled in texels (20x10x12) at twice the model
+    // resolution, then scaled down, like the face parts. Both chests share one texture patch.
+    private static final int CHEST_TEX_X = 0;
+    private static final int CHEST_TEX_Y = 100;
+    private static final float CHEST_SCALE = 0.4F;
+    // Both chests lie on the back of the body box (local y = -3.5): one near the shoulders, one near the hips.
+    private static final float BODY_BACK_Y = -3.5F;
+    private static final float CHEST_HEIGHT = 10F * CHEST_SCALE;
+    private static final float CHEST_SINK = 0.2F;
+    private static final float CHEST_UPPER_Z = -2.0F;
+    private static final float CHEST_LOWER_Z = 3.6F;
 
     private final ModelPart root;
     private final ModelPart head;
@@ -73,9 +85,13 @@ public class MoCChimpanzeeModel extends HierarchicalModel<MoCChimpanzeeEntity> {
     private final Limb legRight;
     private final Limb legLeft;
     private final ModelPart[] standingParts;
+    private final ChimpanzeeSitPose sitPose;
+    private final ChimpanzeeClingPose clingPose;
+    private final ModelPart chestLower;
+    private final ModelPart chestUpper;
 
     /** Three chained joints of one limb: upper segment, lower segment and the flat end (hand or foot). */
-    private record Limb(ModelPart upper, ModelPart lower, ModelPart end) { }
+    record Limb(ModelPart upper, ModelPart lower, ModelPart end) { }
 
     public MoCChimpanzeeModel(ModelPart root) {
         this.root = root;
@@ -106,6 +122,15 @@ public class MoCChimpanzeeModel extends HierarchicalModel<MoCChimpanzeeEntity> {
         this.armLeft = armOf(root, "left");
         this.legRight = legOf(root, "right");
         this.legLeft = legOf(root, "left");
+        ModelPart bodyPart = root.getChild("body");
+        this.chestLower = bodyPart.getChild(CHEST_LOWER);
+        this.chestUpper = bodyPart.getChild(CHEST_UPPER);
+        setUniformScale(this.chestLower, CHEST_SCALE);
+        setUniformScale(this.chestUpper, CHEST_SCALE);
+        this.sitPose = new ChimpanzeeSitPose(root.getChild("body"), this.head,
+                this.armRight, this.armLeft, this.legRight, this.legLeft);
+        this.clingPose = new ChimpanzeeClingPose(root.getChild("body"), this.head,
+                this.armRight, this.armLeft, this.legRight, this.legLeft);
     }
 
     private static Limb armOf(ModelPart root, String side) {
@@ -187,6 +212,19 @@ public class MoCChimpanzeeModel extends HierarchicalModel<MoCChimpanzeeEntity> {
         body.addOrReplaceChild("neck",
                 CubeListBuilder.create().texOffs(0, 23).addBox(-3.5F, -4F, -11F, 7, 6, 5),
                 PartPose.ZERO);
+        addChests(body);
+    }
+
+    /** One storage chest per flank, as children of the body so they follow its slope and the sitting pose. */
+    /** Two chests on the back, one behind the other, as children of the body so they follow its slope and the sitting pose. */
+    private static void addChests(PartDefinition body) {
+        float chestY = BODY_BACK_Y - CHEST_HEIGHT / 2F + CHEST_SINK;
+        body.addOrReplaceChild(CHEST_LOWER, chestCube(), PartPose.offset(0F, chestY, CHEST_LOWER_Z));
+        body.addOrReplaceChild(CHEST_UPPER, chestCube(), PartPose.offset(0F, chestY, CHEST_UPPER_Z));
+    }
+
+    private static CubeListBuilder chestCube() {
+        return CubeListBuilder.create().texOffs(CHEST_TEX_X, CHEST_TEX_Y).addBox(-10F, -5F, -6F, 20, 10, 12);
     }
 
     private static void addHead(PartDefinition parent, String name, PartPose pose) {
@@ -327,10 +365,27 @@ public class MoCChimpanzeeModel extends HierarchicalModel<MoCChimpanzeeEntity> {
         if (carried) {
             return;
         }
+        this.chestLower.visible = entity.getChestCount() >= 1;
+        this.chestUpper.visible = entity.getChestCount() >= 2;
         applyBabyFace(entity.isBaby());
         setUniformScale(this.head, entity.isBaby() ? BABY_HEAD_SCALE : 1F);
-        this.head.yRot = netHeadYaw * Mth.DEG_TO_RAD;
-        this.head.xRot = headPitch * Mth.DEG_TO_RAD;
+
+        // Every tick starts from the standing placement, so leaving the sitting pose needs no cleanup.
+        boolean clinging = entity.isOnPlayerBack();
+        boolean sitting = entity.isInSittingPose() && !clinging;
+        this.sitPose.restoreStanding();
+        if (clinging) {
+            this.clingPose.apply();
+        } else if (sitting) {
+            this.sitPose.apply();
+        }
+
+        // On a player's back the head stays straight ahead of the body.
+        this.head.yRot = clinging ? 0.0F : netHeadYaw * Mth.DEG_TO_RAD;
+        this.head.xRot = clinging ? 0.0F : headPitch * Mth.DEG_TO_RAD;
+        if (sitting || clinging) {
+            return;
+        }
 
         // Diagonal gait: right arm moves together with the left leg, and vice versa.
         float swing = limbSwing * LIMB_SWING_SPEED;

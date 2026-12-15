@@ -1,7 +1,13 @@
 package com.example.neomocreatures.item.storage;
 
+import java.util.List;
+import java.util.Optional;
+
+import javax.annotation.Nullable;
+
 import com.example.neomocreatures.breeding.MoCHorseGenetics;
 import com.example.neomocreatures.entity.StorablePet;
+import com.example.neomocreatures.entity.chimpanzee.MoCChimpanzeeEntity;
 import com.example.neomocreatures.entity.crab.MoCCrabEntity;
 import com.example.neomocreatures.entity.dolphin.MoCDolphinEntity;
 import com.example.neomocreatures.entity.fishy.MoCFishyEntity;
@@ -13,11 +19,6 @@ import com.example.neomocreatures.entity.stingray.MoCStingrayEntity;
 import com.example.neomocreatures.entity.turtle.MoCTurtleEntity;
 import com.example.neomocreatures.entity.wyvern.WyvernTier;
 import com.example.neomocreatures.init.ModEntities;
-
-import java.util.List;
-import java.util.Optional;
-
-import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -58,7 +59,8 @@ public final class StoredPetRegistry {
             StoredPetType.of("Snake", ModEntities.MOC_SNAKE),
             StoredPetType.of("Bunny", ModEntities.MOC_BUNNY),
             StoredPetType.of("Bird", ModEntities.MOC_BIRD),
-            StoredPetType.of(MoCTurtleEntity.AMULET_KEY, ModEntities.MOC_TURTLE)
+            StoredPetType.of(MoCTurtleEntity.AMULET_KEY, ModEntities.MOC_TURTLE),
+            StoredPetType.of(MoCChimpanzeeEntity.AMULET_KEY, ModEntities.MOC_CHIMPANZEE)
     );
 
     /** Aquatic (and semi-aquatic) pets stored in a Fish Net. */

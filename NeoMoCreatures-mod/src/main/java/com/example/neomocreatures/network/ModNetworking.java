@@ -5,6 +5,7 @@ import java.util.UUID;
 import com.example.neomocreatures.client.ClientPayloadHandlers;
 import com.example.neomocreatures.entity.AscendingMount;
 import com.example.neomocreatures.entity.DescendingMount;
+import com.example.neomocreatures.entity.chimpanzee.ChimpanzeeBackCarry;
 import com.example.neomocreatures.util.PetOwnershipUtil;
 
 import net.minecraft.network.chat.Component;
@@ -47,6 +48,10 @@ public class ModNetworking {
                         mount.setAscendHeld(payload.pressed());
                     }
                 }));
+        registrar.playToServer(ReleaseChimpanzeePayload.TYPE, ReleaseChimpanzeePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ChimpanzeeBackCarry.release(context.player())));
+        registrar.playToServer(OpenChimpanzeeBackpackPayload.TYPE, OpenChimpanzeeBackpackPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ChimpanzeeBackCarry.openBackpack(context.player())));
     }
 
     /**
