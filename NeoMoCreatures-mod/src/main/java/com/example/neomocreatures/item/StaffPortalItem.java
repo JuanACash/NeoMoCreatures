@@ -1,5 +1,6 @@
 package com.example.neomocreatures.item;
 
+import com.example.neomocreatures.entity.chimpanzee.MoCChimpanzeeEntity;
 import com.example.neomocreatures.init.ModDimensions;
 import com.example.neomocreatures.worldgen.WyvernPortalPlatform;
 
@@ -66,7 +67,7 @@ public class StaffPortalItem extends Item {
             return InteractionResultHolder.success(stack);
         }
 
-        if (player.isPassenger() || player.isVehicle()) {
+        if (player.isPassenger() || hasPassengerOtherThanChimpanzee(player)) {
             return InteractionResultHolder.fail(stack);
         }
 
@@ -91,6 +92,11 @@ public class StaffPortalItem extends Item {
         }
 
         return InteractionResultHolder.success(stack);
+    }
+
+    /** A chimpanzee on the back is a backpack and travels along; any other passenger still blocks the staff. */
+    private static boolean hasPassengerOtherThanChimpanzee(Player player) {
+        return player.getPassengers().stream().anyMatch(passenger -> !(passenger instanceof MoCChimpanzeeEntity));
     }
 
     /** Staffs only work in the Overworld and in their own lair, so a player can never get stranded between lairs. */

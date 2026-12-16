@@ -117,6 +117,7 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled, 
 
     private int climbCooldown;
     private boolean resumeOnOwnerBack;
+    private int resumeWaitTicks;
 
     private final AgeGrowthScaler growth =
             new AgeGrowthScaler(GROWTH_TICKS, BABY_SCALE / ADULT_SCALE, ADULT_SCALE);
@@ -353,6 +354,10 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled, 
         this.resumeOnOwnerBack = resume;
     }
 
+    public boolean isResumingOnOwnerBack() {
+        return this.resumeOnOwnerBack;
+    }
+
     /**
      * After the owner logs back in, a chimpanzee that was on their back when they left climbs up again.
      * It waits until the owner is online; if the owner is far away when that happens, it gives up.
@@ -369,8 +374,9 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled, 
             this.resumeOnOwnerBack = false;
             return;
         }
-        // Boarding right at login would be lost: the player's client does not know this chimpanzee yet.
-        if (player.tickCount < RESUME_DELAY_TICKS) {
+        // Boarding right away would be lost: the player's client does not know this chimpanzee yet.
+        if (this.resumeWaitTicks < RESUME_DELAY_TICKS) {
+            this.resumeWaitTicks++;
             return;
         }
         this.resumeOnOwnerBack = false;

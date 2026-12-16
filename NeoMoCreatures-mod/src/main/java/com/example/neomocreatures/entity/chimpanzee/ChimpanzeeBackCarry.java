@@ -7,6 +7,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.Vec3;
 
 /** Rules for a chimpanzee clinging to a player's back: who can board, and how it is released. */
 public final class ChimpanzeeBackCarry {
@@ -70,6 +72,18 @@ public final class ChimpanzeeBackCarry {
         chimpanzee.getNavigation().stop();
         syncPassengers(player);
         return true;
+    }
+
+    /** Moves a chimpanzee that was on the player's back to the player's new dimension; it climbs up again there. */
+    public static void followThroughDimension(MoCChimpanzeeEntity chimpanzee, ServerPlayer player) {
+        chimpanzee.setResumeOnOwnerBack(true);
+        Entity arrived = chimpanzee.changeDimension(new DimensionTransition(player.serverLevel(),
+                player.position(), Vec3.ZERO, player.getYRot(), 0.0F, DimensionTransition.DO_NOTHING));
+        // Boarding in the same call, as the game does with the passengers of other entities, so the
+        // player's client learns about the chimpanzee and that it is on their back in one go.
+        if (arrived instanceof MoCChimpanzeeEntity moved) {
+            mount(moved, player);
+        }
     }
 
     /** Opens the chests of the chimpanzee on the player's back, if it is theirs and wears any. */
