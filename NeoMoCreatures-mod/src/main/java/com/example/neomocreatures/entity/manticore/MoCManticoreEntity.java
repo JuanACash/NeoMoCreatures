@@ -23,6 +23,7 @@ import com.example.neomocreatures.util.MoCExperienceUtil;
 import com.example.neomocreatures.util.MoCInventoryUtil;
 import com.example.neomocreatures.util.MoCLootUtil;
 import com.example.neomocreatures.util.MountInteractionUtil;
+import com.example.neomocreatures.util.MountedRiderSpawner;
 import com.example.neomocreatures.util.NamingHelper;
 import com.example.neomocreatures.util.PetInteractionUtil;
 import com.example.neomocreatures.util.PetStorageTags;
@@ -240,12 +241,7 @@ public class MoCManticoreEntity extends TamableAnimal implements GrowthScaled, E
     }
 
     private void spawnRider(ServerLevelAccessor level, EntityType<?> riderType) {
-        Entity rider = riderType.create(level.getLevel());
-        if (rider instanceof Mob mob) {
-            mob.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0F);
-            level.getLevel().addFreshEntity(mob);
-            mob.startRiding(this);
-        }
+        MountedRiderSpawner.spawn(level, this, riderType);
     }
 
     @Override

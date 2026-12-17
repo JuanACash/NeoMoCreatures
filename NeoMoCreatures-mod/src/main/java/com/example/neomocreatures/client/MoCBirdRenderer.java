@@ -2,7 +2,6 @@ package com.example.neomocreatures.client;
 
 import com.example.neomocreatures.NeoMoCreatures;
 import com.example.neomocreatures.entity.bird.MoCBirdEntity;
-
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -28,6 +27,18 @@ public class MoCBirdRenderer extends MobRenderer<MoCBirdEntity, MoCBirdModel> {
         return TEXTURE_CACHE.get(entity.getVariant().getTextureName());
     }
 
+    @Override
+    public void render(MoCBirdEntity entity, float entityYaw, float partialTick, PoseStack poseStack,
+                       MultiBufferSource buffer, int packedLight) {
+        boolean shifted = HeldPetRenderOffset.push(entity, partialTick, poseStack);
+        HeldPetRenderOffset.alignYaw(entity, partialTick);
+        super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
+        if (shifted) {
+            poseStack.popPose();
+        }
+    }
+
+    
     @Override
     protected void renderNameTag(MoCBirdEntity entity, Component displayName, PoseStack poseStack,
                                   MultiBufferSource buffer, int packedLight, float partialTick) {

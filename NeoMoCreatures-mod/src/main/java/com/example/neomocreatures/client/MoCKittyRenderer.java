@@ -4,6 +4,7 @@ import com.example.neomocreatures.NeoMoCreatures;
 import com.example.neomocreatures.entity.kitty.MoCKittyBedEntity;
 import com.example.neomocreatures.entity.kitty.MoCKittyEntity;
 import com.example.neomocreatures.entity.kitty.MoCLitterBoxEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -11,10 +12,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.Vec3;
-
-import com.mojang.blaze3d.vertex.PoseStack;
 
 public class MoCKittyRenderer extends MobRenderer<MoCKittyEntity, MoCKittyModel> {
 
@@ -63,22 +60,13 @@ public class MoCKittyRenderer extends MobRenderer<MoCKittyEntity, MoCKittyModel>
     }
 
     @Override
-    public void render(MoCKittyEntity entity, float entityYaw, float partialTick, PoseStack poseStack,
-                        MultiBufferSource buffer, int packedLight) {
-        Player holder = entity.getHolder();
-        if (entity.isHeld() && holder != null) {
-            Vec3 holderEye = holder.getEyePosition(partialTick);
-            Vec3 targetPos = entity.isBaby()
-                    ? holderEye.add(0.0D, 0.2D, 0.0D)
-                    : holderEye.add(0.0D, 0.2D, 0.0D);
-            Vec3 renderedPos = entity.getPosition(partialTick);
-
-            poseStack.pushPose();
-            poseStack.translate(targetPos.x - renderedPos.x, targetPos.y - renderedPos.y, targetPos.z - renderedPos.z);
-            super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
-            poseStack.popPose();
-            return;
-        }
+    public void render( MoCKittyEntity entity, float entityYaw, float partialTick, PoseStack poseStack,
+                       MultiBufferSource buffer, int packedLight) {
+        boolean shifted = HeldPetRenderOffset.push(entity, partialTick, poseStack);
+        HeldPetRenderOffset.alignYaw(entity, partialTick);
         super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
+        if (shifted) {
+            poseStack.popPose();
+        }
     }
 }

@@ -9,6 +9,7 @@ import com.example.neomocreatures.entity.AgeGrowthScaler;
 import com.example.neomocreatures.entity.EquippedPet;
 import com.example.neomocreatures.entity.FireproofMount;
 import com.example.neomocreatures.entity.GrowthScaled;
+import com.example.neomocreatures.entity.HeldByPlayer;
 import com.example.neomocreatures.entity.SaddledMount;
 import com.example.neomocreatures.entity.StorablePet;
 import com.example.neomocreatures.entity.ai.ConditionalTargetGoal;
@@ -20,6 +21,7 @@ import com.example.neomocreatures.init.ModTags;
 import com.example.neomocreatures.util.MoCInventoryUtil;
 import com.example.neomocreatures.util.MoCLootUtil;
 import com.example.neomocreatures.util.MountInteractionUtil;
+import com.example.neomocreatures.util.MountedRiderSpawner;
 import com.example.neomocreatures.util.NamingHelper;
 import com.example.neomocreatures.util.PetInteractionUtil;
 import com.example.neomocreatures.util.PetStorageTags;
@@ -76,7 +78,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class MoCScorpionEntity extends TamableAnimal implements GrowthScaled, EggHatchable, PlayerRideableJumping,
-        Enemy, StorablePet, EquippedPet, FireproofMount, SaddledMount {
+        Enemy, StorablePet, EquippedPet, FireproofMount, SaddledMount, HeldByPlayer {
 
     private static final int STING_CHANCE = 5; // 1 in 5, matches rand.nextInt(5)==0
     private static final int STING_ANIM_TICKS = 50;
@@ -363,6 +365,11 @@ public class MoCScorpionEntity extends TamableAnimal implements GrowthScaled, Eg
 
     public void releaseHeldPublic() {
         stopHolding();
+    }
+
+    @Override
+    public void resumeHeldBy(Player player) {
+        startHolding(player);
     }
 
     private void tickHeld() {
@@ -739,12 +746,7 @@ public class MoCScorpionEntity extends TamableAnimal implements GrowthScaled, Eg
     }
 
     private void spawnRider(ServerLevelAccessor level, EntityType<?> riderType) {
-        Entity rider = riderType.create(level.getLevel());
-        if (rider instanceof Mob mob) {
-            mob.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0F);
-            level.getLevel().addFreshEntity(mob);
-            mob.startRiding(this);
-        }
+        MountedRiderSpawner.spawn(level, this, riderType);
     }
 
     @Override

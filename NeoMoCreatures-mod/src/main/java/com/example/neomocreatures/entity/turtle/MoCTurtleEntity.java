@@ -650,6 +650,17 @@ public class MoCTurtleEntity extends TamableAnimal implements CarriedPet, Growth
         return this.entityData.get(DATA_HELD_BY).map(uuid -> this.level().getPlayerByUUID(uuid)).orElse(null);
     }
 
+    @Override
+    public double getHeldHeightOffset() {
+        return HOLD_OFFSET_ABOVE_EYES - (this.getScale() - WILD_SCALE) * HOLD_OFFSET_DROP_PER_SCALE;
+    }
+
+    /** While held, body rotation is mirrored from the holder, so vanilla's body-turn logic must not touch it. */
+    @Override
+    protected float tickHeadTurn(float yRot, float animStep) {
+        return this.isHeld() ? 0.0F : super.tickHeadTurn(yRot, animStep);
+    }
+
     private void startHolding(Player player) {
         this.entityData.set(DATA_HELD_BY, Optional.of(player.getUUID()));
         this.setUpsideDown(false);
@@ -669,6 +680,11 @@ public class MoCTurtleEntity extends TamableAnimal implements CarriedPet, Growth
         this.pickupCooldown = PICKUP_COOLDOWN_TICKS;
     }
 
+    @Override
+    public void resumeHeldBy(Player player) {
+        startHolding(player);
+    }
+
     /** Repositions the real entity above the holder's head every tick (same approach as the bunny and kitty). */
     private void tickHeld() {
         if (!this.isHeld()) {
@@ -686,15 +702,12 @@ public class MoCTurtleEntity extends TamableAnimal implements CarriedPet, Growth
             return;
         }
 
-        double heightAboveEyes = HOLD_OFFSET_ABOVE_EYES - (this.getScale() - WILD_SCALE) * HOLD_OFFSET_DROP_PER_SCALE;
-        Vec3 target = holder.getEyePosition().add(0.0D, heightAboveEyes, 0.0D);
+        Vec3 target = holder.getEyePosition().add(0.0D, this.getHeldHeightOffset(), 0.0D);
         this.moveTo(target.x, target.y, target.z, holder.getYRot(), 0.0F);
         this.xo = target.x;
         this.yo = target.y;
         this.zo = target.z;
-        this.yRotO = holder.getYRot();
-        this.setYHeadRot(holder.getYRot());
-        this.yHeadRotO = holder.getYRot();
+        PetCarryUtil.mirrorHolderRotation(this, holder);
         this.setDeltaMovement(Vec3.ZERO);
     }
 

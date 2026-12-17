@@ -6,7 +6,6 @@ import java.util.Map;
 import com.example.neomocreatures.NeoMoCreatures;
 import com.example.neomocreatures.entity.turtle.MoCTurtleEntity;
 import com.example.neomocreatures.entity.turtle.MoCTurtleEntity.TmntBrother;
-
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
@@ -67,6 +66,17 @@ public class MoCTurtleRenderer extends MobRenderer<MoCTurtleEntity, MoCTurtleMod
             poseStack.translate(0.0F, HIDING_DROP, 0.0F);
         } else if (!turtle.isEyeInFluid(FluidTags.WATER)) {
             poseStack.translate(0.0F, WALKING_DROP, 0.0F);
+        }
+    }
+
+    @Override
+    public void render(MoCTurtleEntity entity, float entityYaw, float partialTick, PoseStack poseStack,
+                       MultiBufferSource buffer, int packedLight) {
+        boolean shifted = HeldPetRenderOffset.push(entity, partialTick, poseStack);
+        HeldPetRenderOffset.alignYaw(entity, partialTick);
+        super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
+        if (shifted) {
+            poseStack.popPose();
         }
     }
 

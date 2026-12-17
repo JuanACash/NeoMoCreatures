@@ -21,6 +21,7 @@ import net.minecraft.util.Mth;
 public class MoCBirdModel extends HierarchicalModel<MoCBirdEntity> {
 
     private static final float RADIAN = ModelAnimations.DEGREES_PER_RADIAN;
+    private static final float FLYING_LEG_ANGLE = 1.4F;
 
     private final ModelPart root;
     private final ModelPart head;
@@ -87,27 +88,19 @@ public class MoCBirdModel extends HierarchicalModel<MoCBirdEntity> {
         this.head.xRot = -(headPitch * 0.5F) / RADIAN;
         this.beak.yRot = this.head.yRot = netHeadYaw / RADIAN;
 
-        // While carried, the bird isn't flying on its own, but should still
-        // flap if the player wearing it is currently falling — read from the
-        // entity's own hysteresis-smoothed flag instead of recomputing a raw
-        // velocity check here every frame, which flickered on/off constantly.
-        boolean flying = entity.isHeld() ? entity.isHolderFalling() : !entity.onGround();
+        // Same derivation vanilla's parrot uses: ageInTicks = tickCount + partialTick.
+        float partialTick = ageInTicks - entity.tickCount;
+        float blend = entity.getWingBlend(partialTick);
 
-        if (flying) {
-            this.leftLeg.xRot = 1.4F;
-            this.rightLeg.xRot = 1.4F;
-        } else {
-            this.leftLeg.xRot = ModelAnimations.walkSwing(limbSwing, limbSwingAmount, 1.0F);
-            this.rightLeg.xRot = ModelAnimations.walkSwingOpposite(limbSwing, limbSwingAmount, 1.0F);
-        }
+        // Legs stay still while carried; otherwise they swing with the walk cycle.
+        float walkAmount = entity.isHeld() ? 0.0F : limbSwingAmount;
+        float walkLeft = ModelAnimations.walkSwing(limbSwing, walkAmount, 1.0F);
+        float walkRight = ModelAnimations.walkSwingOpposite(limbSwing, walkAmount, 1.0F);
+        this.leftLeg.xRot = Mth.lerp(blend, walkLeft, FLYING_LEG_ANGLE);
+        this.rightLeg.xRot = Mth.lerp(blend, walkRight, FLYING_LEG_ANGLE);
 
-        if (flying) {
-            float flap = Mth.sin(ageInTicks * 1.3F) * 0.9F + 0.9F;
-            this.rightWing.zRot = flap;
-            this.leftWing.zRot = -flap;
-        } else {
-            this.rightWing.zRot = 0F;
-            this.leftWing.zRot = 0F;
-        }
+        float flap = entity.getWingFlapAngle(partialTick);
+        this.rightWing.zRot = flap;
+        this.leftWing.zRot = -flap;
     }
 }

@@ -41,6 +41,8 @@ public class ModTags {
     public static final TagKey<Item> BIG_CAT_FOOD = tag("big_cat_food");
     /** Food that puts two big cats in love mode. */
     public static final TagKey<Item> BIG_CAT_BREEDING_FOOD = tag("big_cat_breeding_food");
+    /** Food that puts two tamed chimpanzees in love mode. */
+    public static final TagKey<Item> CHIMPANZEE_BREEDING_FOOD = tag("chimpanzee_breeding_food");
     /** Food a tamed manticore is healed with. */
     public static final TagKey<Item> MANTICORE_FOOD = tag("manticore_food");
     /** Saddles any rideable mod creature accepts (vanilla saddle and the mod's horse saddle). */

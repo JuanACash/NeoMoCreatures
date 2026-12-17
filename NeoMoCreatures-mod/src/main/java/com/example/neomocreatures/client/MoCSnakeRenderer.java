@@ -2,7 +2,6 @@ package com.example.neomocreatures.client;
 
 import com.example.neomocreatures.NeoMoCreatures;
 import com.example.neomocreatures.entity.snake.MoCSnakeEntity;
-
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -26,6 +25,16 @@ public class MoCSnakeRenderer extends MobRenderer<MoCSnakeEntity, MoCSnakeModel>
     @Override
     public ResourceLocation getTextureLocation(MoCSnakeEntity entity) {
         return TEXTURE_CACHE.get(entity.getVariant().getTextureName());
+    }
+
+    @Override
+    public void render(MoCSnakeEntity entity, float entityYaw, float partialTick, PoseStack poseStack,
+                       MultiBufferSource buffer, int packedLight) {
+        boolean shifted = HeldPetRenderOffset.push(entity, partialTick, poseStack);
+        super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
+        if (shifted) {
+            poseStack.popPose();
+        }
     }
 
     @Override

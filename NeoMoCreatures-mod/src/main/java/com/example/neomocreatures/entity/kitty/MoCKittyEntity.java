@@ -93,6 +93,8 @@ public class MoCKittyEntity extends TamableAnimal implements CarriedPet, GrowthS
 
     private static final int WOOL_BALL_PICKUP_DELAY_TICKS = 30;
     private static final int PICKUP_COOLDOWN_TICKS = 10;
+    private static final double HELD_HEIGHT_OFFSET = 0.2D;
+
 
     private int fleeImmuneTicks;
 
@@ -533,6 +535,17 @@ public class MoCKittyEntity extends TamableAnimal implements CarriedPet, GrowthS
         return this.entityData.get(DATA_HELD_BY).map(uuid -> this.level().getPlayerByUUID(uuid)).orElse(null);
     }
 
+    @Override
+    public double getHeldHeightOffset() {
+        return HELD_HEIGHT_OFFSET;
+    }
+
+    /** While held, body rotation is mirrored from the holder, so vanilla's body-turn logic must not touch it. */
+    @Override
+    protected float tickHeadTurn(float yRot, float animStep) {
+        return this.isHeld() ? 0.0F : super.tickHeadTurn(yRot, animStep);
+    }
+
     private void startHolding(Player player) {
         this.heldBy = player;
         this.entityData.set(DATA_HELD_BY, Optional.of(player.getUUID()));
@@ -548,6 +561,11 @@ public class MoCKittyEntity extends TamableAnimal implements CarriedPet, GrowthS
         this.setNoGravity(false);
         this.noPhysics = false;
         this.heldBy = null;
+    }
+
+    @Override
+    public void resumeHeldBy(Player player) {
+        startHolding(player);
     }
 
     public void tickHeld() {
@@ -567,14 +585,12 @@ public class MoCKittyEntity extends TamableAnimal implements CarriedPet, GrowthS
             return;
         }
 
-        Vec3 targetPos = this.isBaby()
-                ? holder.getEyePosition().add(0.0D, 0.2D, 0.0D)
-                : holder.getEyePosition().add(0.0D, 0.2D, 0.0D);
+        Vec3 targetPos = holder.getEyePosition().add(0.0D, this.getHeldHeightOffset(), 0.0D);
         this.moveTo(targetPos.x, targetPos.y, targetPos.z, holder.getYRot(), 0.0F);
         this.xo = targetPos.x;
         this.yo = targetPos.y;
         this.zo = targetPos.z;
-        this.yRotO = holder.getYRot();
+        PetCarryUtil.mirrorHolderRotation(this, holder);
         this.setDeltaMovement(Vec3.ZERO);
     }
 

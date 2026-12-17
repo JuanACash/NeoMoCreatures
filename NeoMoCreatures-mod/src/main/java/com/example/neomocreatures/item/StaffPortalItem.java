@@ -157,13 +157,8 @@ public class StaffPortalItem extends Item {
         return arrivalPos.above();
     }
 
-    private static BlockPos cachedArrivalPos = null;
-
     private BlockPos resolveArrivalPos(ServerLevel destination) {
-        if (cachedArrivalPos == null) {
-            cachedArrivalPos = WyvernPortalPlatform.findSolidGround(destination, ARRIVAL_X, ARRIVAL_Z);
-        }
-        return cachedArrivalPos;
+        return WyvernPortalPlatform.findSolidGround(destination, ARRIVAL_X, ARRIVAL_Z);
     }
 
     private void teleportBackHome(ServerPlayer player, ItemStack stack) {

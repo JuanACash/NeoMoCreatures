@@ -184,6 +184,11 @@ public class MoCSnakeEntity extends TamableAnimal
         return this.entityData.get(DATA_HELD_BY).map(uuid -> this.level().getPlayerByUUID(uuid)).orElse(null);
     }
 
+    @Override
+    public double getHeldHeightOffset() {
+        return SHOULDER_HEIGHT_OFFSET;
+    }
+
     private void startHolding(Player player) {
         this.entityData.set(DATA_HELD_BY, Optional.of(player.getUUID()));
         this.setNoAi(true);
@@ -198,6 +203,11 @@ public class MoCSnakeEntity extends TamableAnimal
         this.setNoGravity(false);
         this.noPhysics = false;
         this.pickupCooldown = PICKUP_COOLDOWN_TICKS;
+    }
+
+    @Override
+    public void resumeHeldBy(Player player) {
+        startHolding(player);
     }
 
     /** Same approach as MoCKittyEntity: repositions the real entity next to the player's head every tick instead of using real riding (Player has no passenger attachment point). */
@@ -370,9 +380,9 @@ public class MoCSnakeEntity extends TamableAnimal
         return this.horizontalCollision && this.getDeltaMovement().y > 0.01D;
     }
 
-    /** Original's {@code isResting()}: not near/biting, grounded, and not moving horizontally. */
+    /** Original's {@code isResting()}: not near/biting, grounded, and not moving horizontally. Never true while carried, so the picked-up pose always applies. */
     public boolean isResting() {
-        return !getNearPlayer() && this.onGround()
+        return !isHeld() && !getNearPlayer() && this.onGround()
                 && Math.abs(this.getDeltaMovement().x) < 0.01D
                 && Math.abs(this.getDeltaMovement().z) < 0.01D;
     }

@@ -311,6 +311,17 @@ public class MoCBunnyEntity extends TamableAnimal implements CarriedPet, GrowthS
         return this.entityData.get(DATA_HELD_BY).map(uuid -> this.level().getPlayerByUUID(uuid)).orElse(null);
     }
 
+    @Override
+    public double getHeldHeightOffset() {
+        return HEAD_HEIGHT_OFFSET;
+    }
+
+    /** While held, body rotation is mirrored from the holder, so vanilla's body-turn logic must not touch it. */
+    @Override
+    protected float tickHeadTurn(float yRot, float animStep) {
+        return this.isHeld() ? 0.0F : super.tickHeadTurn(yRot, animStep);
+    }
+
     private void startHolding(Player player) {
         this.entityData.set(DATA_HELD_BY, Optional.of(player.getUUID()));
         this.setNoAi(true);
@@ -328,6 +339,11 @@ public class MoCBunnyEntity extends TamableAnimal implements CarriedPet, GrowthS
         this.pickupCooldown = 10;
         this.playSound(ModSounds.BUNNY_LAND.get(), 1.0F, 1.0F);
         clearMountSpeedBoost();
+    }
+
+    @Override
+    public void resumeHeldBy(Player player) {
+        startHolding(player);
     }
 
     /** Same approach as MoCSnakeEntity/MoCKittyEntity: repositions the real entity next to the player's head every tick. */
@@ -352,9 +368,7 @@ public class MoCBunnyEntity extends TamableAnimal implements CarriedPet, GrowthS
         this.xo = targetPos.x;
         this.yo = targetPos.y;
         this.zo = targetPos.z;
-        this.yRotO = holder.getYRot();
-        this.setYHeadRot(holder.getYRot());
-        this.yHeadRotO = holder.getYRot();
+        PetCarryUtil.mirrorHolderRotation(this, holder);
         this.setDeltaMovement(Vec3.ZERO);
 
         if (!this.level().isClientSide) {

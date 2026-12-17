@@ -40,7 +40,9 @@ public final class ChimpanzeeDimensionHandler {
     @SubscribeEvent
     public static void onTravel(EntityTravelToDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            MoCChimpanzeeEntity onBack = ChimpanzeeBackCarry.findOn(player).orElse(null);
+            MoCChimpanzeeEntity onBack = ChimpanzeeBackCarry.findOn(player)
+                    .filter(chimpanzee -> chimpanzee.isOwnedBy(player))
+                    .orElse(null);
             DEPARTURES.put(player.getUUID(), new Departure(player.position(), onBack));
         }
     }

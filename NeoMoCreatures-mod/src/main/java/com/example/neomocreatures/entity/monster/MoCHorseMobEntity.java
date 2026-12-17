@@ -6,6 +6,7 @@ import com.example.neomocreatures.Config;
 import com.example.neomocreatures.init.ModItems;
 import com.example.neomocreatures.init.ModSounds;
 import com.example.neomocreatures.util.MoCLootUtil;
+import com.example.neomocreatures.util.MountedRiderSpawner;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -24,7 +25,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -412,12 +412,7 @@ public class MoCHorseMobEntity extends Monster {
     }
 
     private void spawnRider(ServerLevelAccessor level, EntityType<?> riderType) {
-        Entity rider = riderType.create(level.getLevel());
-        if (rider instanceof Mob mob) {
-            mob.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0F);
-            level.getLevel().addFreshEntity(mob);
-            mob.startRiding(this);
-        }
+        MountedRiderSpawner.spawn(level, this, riderType);
     }
 
     @Override

@@ -38,6 +38,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -100,6 +101,11 @@ public class MoCBirdEntity extends TamableAnimal implements CarriedPet, GrowthSc
     /** Wiki: "as if they had the Slow Falling effect" — refreshed every tick while held. */
     private static final int SLOW_FALLING_REFRESH_TICKS = 5;
     private static final double HEAD_HEIGHT_OFFSET = 0.25D;
+    /** Radians per tick the wing phase advances; matches the previous flap speed. */
+    private static final float WING_PHASE_STEP = 1.3F;
+    /** Fraction of the remaining distance covered per tick when blending between flapping and resting. */
+    private static final float WING_BLEND_PER_TICK = 0.3F;
+    private static final float WING_FLAP_AMPLITUDE = 0.9F;
     private static final double MOUNT_SPEED_BOOST = 4.0D;
     private static final double BREED_SPEED = 1.0D;
     private static final double TEMPT_SPEED = 1.0D;
@@ -138,6 +144,10 @@ public class MoCBirdEntity extends TamableAnimal implements CarriedPet, GrowthSc
     private LivingEntity boostedVehicle;
     /** Whether the holding player is currently falling — has hysteresis so the flap doesn't flicker on/off. */
     private boolean holderFalling;
+    private float wingPhase;
+    private float oWingPhase;
+    private float wingBlend;
+    private float oWingBlend;
 
     public MoCBirdEntity(EntityType<? extends MoCBirdEntity> type, Level level) {
         super(type, level);
@@ -385,6 +395,17 @@ public class MoCBirdEntity extends TamableAnimal implements CarriedPet, GrowthSc
         return this.entityData.get(DATA_HELD_BY).map(uuid -> this.level().getPlayerByUUID(uuid)).orElse(null);
     }
 
+    @Override
+    public double getHeldHeightOffset() {
+        return HEAD_HEIGHT_OFFSET;
+    }
+
+    /** While held, body rotation is mirrored from the holder, so vanilla's body-turn logic must not touch it. */
+    @Override
+    protected float tickHeadTurn(float yRot, float animStep) {
+        return this.isHeld() ? 0.0F : super.tickHeadTurn(yRot, animStep);
+    }
+
     private void startHolding(Player player) {
         this.entityData.set(DATA_HELD_BY, Optional.of(player.getUUID()));
         this.setNoAi(true);
@@ -400,6 +421,11 @@ public class MoCBirdEntity extends TamableAnimal implements CarriedPet, GrowthSc
         this.noPhysics = false;
         this.pickupCooldown = PICKUP_COOLDOWN_TICKS;
         clearMountSpeedBoost();
+    }
+
+    @Override
+    public void resumeHeldBy(Player player) {
+        startHolding(player);
     }
 
     private void tickHeld() {
@@ -423,9 +449,7 @@ public class MoCBirdEntity extends TamableAnimal implements CarriedPet, GrowthSc
         this.xo = targetPos.x;
         this.yo = targetPos.y;
         this.zo = targetPos.z;
-        this.yRotO = holder.getYRot();
-        this.setYHeadRot(holder.getYRot());
-        this.yHeadRotO = holder.getYRot();
+        PetCarryUtil.mirrorHolderRotation(this, holder);
         this.setDeltaMovement(Vec3.ZERO);
 
         double holderYMotion = holder.getDeltaMovement().y;
@@ -503,6 +527,28 @@ public class MoCBirdEntity extends TamableAnimal implements CarriedPet, GrowthSc
             this.pickupCooldown--;
         }
         tickHeld();
+        tickWings();
+    }
+
+    /** Advances the wing phase and eases the flap blend toward 1 (flapping) or 0 (resting). */
+    private void tickWings() {
+        this.oWingPhase = this.wingPhase;
+        this.oWingBlend = this.wingBlend;
+        boolean flapping = isHeld() ? this.holderFalling : !this.onGround();
+        float target = flapping ? 1.0F : 0.0F;
+        this.wingBlend += (target - this.wingBlend) * WING_BLEND_PER_TICK;
+        this.wingPhase += WING_PHASE_STEP;
+    }
+
+    /** Interpolated 0..1 amount of flapping, used by the model to blend wing and leg poses. */
+    public float getWingBlend(float partialTick) {
+        return Mth.lerp(partialTick, this.oWingBlend, this.wingBlend);
+    }
+
+    /** Interpolated wing angle in radians; 0 when resting. */
+    public float getWingFlapAngle(float partialTick) {
+        float phase = Mth.lerp(partialTick, this.oWingPhase, this.wingPhase);
+        return (Mth.sin(phase) + 1.0F) * WING_FLAP_AMPLITUDE * getWingBlend(partialTick);
     }
 
     /** Wiki: "search for any nearby leaves... any logs... eat seeds off the ground, then get pre-tamed." */

@@ -33,6 +33,11 @@ public class StaffTeleportItem extends PrinceRelicItem {
             return InteractionResultHolder.pass(stack);
         }
 
+        // A mounted player cannot use the staff: teleporting would detach or desync the mount.
+        if (serverPlayer.isPassenger()) {
+            return InteractionResultHolder.fail(stack);
+        }
+
         Optional<Vec3> destination = StaffTeleportTargeting.findDestination(serverPlayer, MAX_RANGE);
         if (destination.isEmpty()) {
             return InteractionResultHolder.fail(stack);

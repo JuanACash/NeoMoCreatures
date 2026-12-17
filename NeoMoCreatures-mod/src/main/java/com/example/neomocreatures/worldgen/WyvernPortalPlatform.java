@@ -8,6 +8,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
 
 /**
  * Builds the small quartz arrival platform that marks the fixed entry point
@@ -33,55 +36,39 @@ public final class WyvernPortalPlatform {
 
 
     private static final int FOOTPRINT_HALF = 5;
-    private static final int SEARCH_STEP = 4;
-    private static final int MAX_SEARCH_RADIUS = 60;
+    private static final int SEARCH_STEP = 16;
+    private static final int MAX_SEARCH_RADIUS = 8;
+    private static final int FALLBACK_Y = 80;
 
+    /**
+     * Finds the arrival position using the generator's noise height, which never
+     * generates or loads chunks. Probing blocks directly would force synchronous
+     * chunk generation on the server thread and freeze the game.
+     */
     public static BlockPos findSolidGround(ServerLevel level, int centerX, int centerZ) {
+        ChunkGenerator generator = level.getChunkSource().getGenerator();
+        RandomState randomState = level.getChunkSource().randomState();
+        int minY = level.getMinBuildHeight();
+
         for (int radius = 0; radius <= MAX_SEARCH_RADIUS; radius++) {
             for (int dx = -radius; dx <= radius; dx++) {
                 for (int dz = -radius; dz <= radius; dz++) {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) {
                         continue;
                     }
-                    BlockPos found = tryColumn(level, centerX + dx * SEARCH_STEP, centerZ + dz * SEARCH_STEP);
-                    if (found != null) {
-                        return found;
+                    int x = centerX + dx * SEARCH_STEP;
+                    int z = centerZ + dz * SEARCH_STEP;
+                    int surfaceY = generator.getFirstOccupiedHeight(
+                            x, z, Heightmap.Types.WORLD_SURFACE_WG, level, randomState);
+                    if (surfaceY > minY + 1) {
+                        return new BlockPos(x, surfaceY, z);
                     }
                 }
             }
         }
-        return new BlockPos(centerX, 80, centerZ);
+        return new BlockPos(centerX, FALLBACK_Y, centerZ);
     }
-
-    private static BlockPos tryColumn(ServerLevel level, int x, int z) {
-        int minY = level.getMinBuildHeight();
-        int maxY = level.getMaxBuildHeight();
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(x, 0, z);
-        for (int y = maxY - 1; y > minY; y--) {
-            cursor.setY(y);
-            if (isTerrain(level.getBlockState(cursor)) && hasSolidTerrainBelow(level, x, y, z)) {
-                return new BlockPos(x, y + 1, z);
-            }
-        }
-        return null;
-    }
-
-    private static boolean isTerrain(BlockState state) {
-        return state.is(ModBlocks.WYVGRASS.get())
-            || state.is(ModBlocks.WYVDIRT.get())
-            || state.is(ModBlocks.WYVSTONE.get());
-    }
-
-    private static boolean hasSolidTerrainBelow(ServerLevel level, int x, int y, int z) {
-        BlockPos.MutableBlockPos check = new BlockPos.MutableBlockPos(x, y, z);
-        for (int i = 0; i < 3; i++) {
-            if (!isTerrain(level.getBlockState(check))) {
-                return false;
-            }
-            check.move(0, -1, 0);
-        }
-        return true;
-    }
+    
     /**
      * Generates the platform below {@code arrivalPos} unless it has already been built.
      *

@@ -2,7 +2,6 @@ package com.example.neomocreatures.client;
 
 import com.example.neomocreatures.NeoMoCreatures;
 import com.example.neomocreatures.entity.bunny.MoCBunnyEntity;
-
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
@@ -52,6 +51,17 @@ public class MoCBunnyRenderer extends MobRenderer<MoCBunnyEntity, MoCBunnyModel>
                 angle = (float) (motion.y * 70.0D);
             }
             poseStack.mulPose(Axis.XP.rotationDegrees(angle));
+        }
+    }
+
+    @Override
+    public void render(MoCBunnyEntity entity, float entityYaw, float partialTick, PoseStack poseStack,
+                       MultiBufferSource buffer, int packedLight) {
+        boolean shifted = HeldPetRenderOffset.push(entity, partialTick, poseStack);
+        HeldPetRenderOffset.alignYaw(entity, partialTick);
+        super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
+        if (shifted) {
+            poseStack.popPose();
         }
     }
 

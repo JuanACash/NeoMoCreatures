@@ -12,7 +12,10 @@ import com.example.neomocreatures.entity.StorablePet;
 import com.example.neomocreatures.entity.ai.ConditionalPanicGoal;
 import com.example.neomocreatures.entity.ai.OwnerDefense;
 import com.example.neomocreatures.entity.chimpanzee.ai.ClimbOnAdultGoal;
+import com.example.neomocreatures.entity.chimpanzee.ai.ClimbOnTargetPlayerGoal;
+import com.example.neomocreatures.entity.chimpanzee.ai.ClingAttackGoal;
 import com.example.neomocreatures.entity.chimpanzee.ai.ClingToPlayerGoal;
+import com.example.neomocreatures.entity.chimpanzee.ai.DefendBabyChimpanzeeGoal;
 import com.example.neomocreatures.entity.chimpanzee.ai.FollowOwnerAdultGoal;
 import com.example.neomocreatures.entity.chimpanzee.ai.RideAdultGoal;
 import com.example.neomocreatures.init.ModEntities;
@@ -50,6 +53,7 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
+import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowParentGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -58,6 +62,7 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -110,14 +115,24 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled, 
     private static final float CLING_DISTANCE_UNITS = 13.0F;
     private static final float CROUCH_DROP = 0.2F;
     private static final int CLIMB_COOLDOWN_TICKS = 600;
+    // Ticks a wild chimpanzee waits after being dropped before it climbs on a player again.
+    private static final int PLAYER_CLIMB_COOLDOWN_TICKS = 100;
     private static final double CLIMB_SPEED = 1.2D;
     private static final double CLIMB_SEARCH_RANGE = 10.0D;
     // A baby can ride only while it has at least this much growth left (negative age = ticks until adult).
     private static final int CARRY_MAX_AGE = -GROWTH_TICKS / 2;
 
+    private static final EntityDataAccessor<Integer> DATA_CHEST_COUNT =
+            SynchedEntityData.defineId(MoCChimpanzeeEntity.class, EntityDataSerializers.INT);
+
     private int climbCooldown;
     private boolean resumeOnOwnerBack;
     private int resumeWaitTicks;
+    // Heading used to hang behind the player; it matches the body the player is drawn with.
+    private float clingYaw;
+    private float clingYawO;
+
+    private final ChimpanzeeChestStorage chestStorage = new ChimpanzeeChestStorage();
 
     private final AgeGrowthScaler growth =
             new AgeGrowthScaler(GROWTH_TICKS, BABY_SCALE / ADULT_SCALE, ADULT_SCALE);
@@ -125,14 +140,6 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled, 
     public MoCChimpanzeeEntity(EntityType<? extends MoCChimpanzeeEntity> type, Level level) {
         super(type, level);
     }
-
-    private static final EntityDataAccessor<Integer> DATA_CHEST_COUNT =
-            SynchedEntityData.defineId(MoCChimpanzeeEntity.class, EntityDataSerializers.INT);
-
-    private final ChimpanzeeChestStorage chestStorage = new ChimpanzeeChestStorage();
-    // Heading used to hang behind the player; it lags the player's body yaw while the player rides.
-    private float clingYaw;
-    private float clingYawO;
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
@@ -164,7 +171,8 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled, 
 
     /** A free adult can carry a baby; a tamed adult only carries babies that are tamed too. */
     public boolean canCarry(MoCChimpanzeeEntity baby) {
-        boolean free = !this.isBaby() && this.isAlive() && !this.isVehicle() && !this.hasChests();
+        boolean free = !this.isBaby() && this.isAlive() && !this.isVehicle() && !this.hasChests()
+                && !this.isOrderedToSit() && !this.isInSittingPose();
         return free && (!this.isTame() || baby.isTame());
     }
 
@@ -323,10 +331,6 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled, 
     }
 
     /**
-     * On foot the chimpanzee follows the player's body exactly. While the player rides, small turns are
-     * ignored, bigger ones drag it along, and it settles back once the player stops turning.
-     */
-    /**
      * The chimpanzee turns exactly with the body the player is drawn with: the mount's body while the
      * player rides a living mount (the renderer uses it), otherwise the player's own body.
      */
@@ -356,6 +360,14 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled, 
 
     public boolean isResumingOnOwnerBack() {
         return this.resumeOnOwnerBack;
+    }
+
+    public boolean canClimbOnPlayer() {
+        return this.climbCooldown <= 0;
+    }
+
+    public void startPlayerClimbCooldown() {
+        this.climbCooldown = PLAYER_CLIMB_COOLDOWN_TICKS;
     }
 
     /**
@@ -392,7 +404,10 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled, 
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(0, new RideAdultGoal(this));
         this.goalSelector.addGoal(0, new ClingToPlayerGoal(this));
+        this.goalSelector.addGoal(2, new ClingAttackGoal(this));
+        this.goalSelector.addGoal(3, new ClimbOnTargetPlayerGoal(this));
         this.goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
+        this.goalSelector.addGoal(2, new BreedGoal(this, 1.0D));
         this.goalSelector.addGoal(1, new ConditionalPanicGoal(this, 1.0D, this::isBaby));
         // Babies flee from players; adults are only neutral and never flee on sight.
         this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, BABY_FLEE_DISTANCE, 1.0D, 1.2D,
@@ -408,6 +423,8 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled, 
 
         // Neutral: the only way to get a target is being hurt.
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        // Wild adults defend wild babies that a player hurts nearby.
+        this.targetSelector.addGoal(2, new DefendBabyChimpanzeeGoal(this));
         // A tamed chimpanzee fights for its owner like a vanilla wolf.
         OwnerDefense.addGoals(this.targetSelector, this);
     }
@@ -429,10 +446,10 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled, 
     public void aiStep() {
         super.aiStep();
         resumeOnOwnerBackIfNeeded();
-        this.growth.tick(this);
         if (this.climbCooldown > 0) {
             this.climbCooldown--;
         }
+        this.growth.tick(this);
     }
 
     @Override
@@ -532,6 +549,10 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled, 
             return InteractionResult.SUCCESS;
         }
 
+        if (tryFeedForBreeding(player, stack)) {
+            return InteractionResult.SUCCESS;
+        }
+
         if (!this.isTame() && !this.isBaby() && stack.is(Items.RABBIT_STEW)) {
             if (!this.level().isClientSide) {
                 tameBy(player, hand, stack);
@@ -556,17 +577,48 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled, 
         return super.mobInteract(player, hand);
     }
 
-    /** The owner's whip toggles sitting on a tamed chimpanzee. */
+    /** The owner's whip toggles sitting on a tamed chimpanzee; any babies on its back climb down. */
     private boolean tryToggleSitWithWhip(Player player, ItemStack stack) {
         if (!this.isTame() || !this.isOwnedBy(player) || !stack.is(ModTags.WHIPS)) {
             return false;
         }
+        // A click that lands on a baby riding its parent's back is meant for the parent.
+        if (this.getVehicle() instanceof MoCChimpanzeeEntity carrier
+                && carrier.isTame() && carrier.isOwnedBy(player)) {
+            return carrier.tryToggleSitWithWhip(player, stack);
+        }
         // World changes happen on the server only.
         if (!this.level().isClientSide) {
+            dropCarriedBabies();
             this.setOrderedToSit(!this.isOrderedToSit());
             this.setTarget(null);
             this.getNavigation().stop();
             PetInteractionUtil.useWhip(this, player, stack);
+        }
+        return true;
+    }
+
+    /** Lets the babies on this chimpanzee's back climb down; they wait before climbing up again. */
+    private void dropCarriedBabies() {
+        for (Entity passenger : this.getPassengers()) {
+            passenger.stopRiding();
+            if (passenger instanceof MoCChimpanzeeEntity baby) {
+                baby.startClimbCooldown();
+            }
+        }
+    }
+
+    /** The owner feeds a tamed adult that is ready to breed; it enters love mode. */
+    private boolean tryFeedForBreeding(Player player, ItemStack stack) {
+        boolean ready = this.isTame() && this.isOwnedBy(player) && !this.isBaby()
+                && this.getAge() == 0 && this.canFallInLove();
+        if (!ready || !stack.is(ModTags.CHIMPANZEE_BREEDING_FOOD)) {
+            return false;
+        }
+        if (!this.level().isClientSide) {
+            this.playSound(ModSounds.HORSE_EATING.get(), 1.0F, 1.0F);
+            this.setInLove(player);
+            MoCInventoryUtil.shrinkUnlessCreative(player, stack);
         }
         return true;
     }
@@ -596,19 +648,44 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled, 
     }
 
     // ---------------------------------------------------------------------
-    // Feeding and breeding (not implemented yet)
+    // Feeding and breeding
     // ---------------------------------------------------------------------
 
-    
     @Override
     public boolean isFood(ItemStack stack) {
-        return false; // taming and feeding come in the next step
+        return false; // love mode is handled by hand in mobInteract, not by vanilla's automatic feeding
     }
 
+    /** Only tamed chimpanzees that are standing and not riding a player's back mate. */
+    @Override
+    public boolean canMate(Animal otherAnimal) {
+        if (!(otherAnimal instanceof MoCChimpanzeeEntity other) || other == this) {
+            return false;
+        }
+        boolean ready = this.isTame() && other.isTame()
+                && !this.isInSittingPose() && !other.isInSittingPose()
+                && !this.isPassenger() && !other.isPassenger();
+        return ready && super.canMate(otherAnimal);
+    }
+
+    /** The baby is born tamed to the owner, like the big cat cubs, and asks to be named. */
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        return null; // no breeding yet
+        MoCChimpanzeeEntity baby = ModEntities.MOC_CHIMPANZEE.get().create(level);
+        if (baby == null) {
+            return null;
+        }
+        UUID ownerId = this.getOwnerUUID();
+        if (ownerId == null && otherParent instanceof TamableAnimal other) {
+            ownerId = other.getOwnerUUID();
+        }
+        if (ownerId != null) {
+            baby.setTame(true, false);
+            baby.setOwnerUUID(ownerId);
+            NamingHelper.promptRename(baby, ownerId);
+        }
+        return baby;
     }
 
     // ---------------------------------------------------------------------

@@ -30,7 +30,7 @@ public final class ChimpanzeeBackCarry {
 
     /** Returns true when the click was a boarding attempt, so the caller stops handling it. */
     public static boolean tryMount(MoCChimpanzeeEntity chimpanzee, Player player) {
-        boolean allowed = chimpanzee.isTame() && chimpanzee.isOwnedBy(player)
+        boolean allowed = !chimpanzee.isBaby() && chimpanzee.isTame() && chimpanzee.isOwnedBy(player)
                 && !player.isSecondaryUseActive() && !player.isSpectator()
                 && player.getPassengers().isEmpty();
         if (!allowed) {
@@ -44,7 +44,7 @@ public final class ChimpanzeeBackCarry {
 
     /** Boards the chimpanzee onto the player's back (server side), without the click rules. */
     public static void mount(MoCChimpanzeeEntity chimpanzee, Player player) {
-        if (!player.getPassengers().isEmpty()) {
+        if (chimpanzee.isBaby() || !player.isAlive() || !player.getPassengers().isEmpty()) {
             return;
         }
         chimpanzee.setOrderedToSit(false);
@@ -53,7 +53,7 @@ public final class ChimpanzeeBackCarry {
         chimpanzee.stopRiding();
         chimpanzee.startRiding(player, true);
         // Stays set until the player releases it, so it climbs up again after a relog.
-        chimpanzee.setResumeOnOwnerBack(true);
+        chimpanzee.setResumeOnOwnerBack(chimpanzee.isOwnedBy(player));
         syncPassengers(player);
     }
 
@@ -63,15 +63,22 @@ public final class ChimpanzeeBackCarry {
         if (found.isEmpty()) {
             return false;
         }
-        MoCChimpanzeeEntity chimpanzee = found.get();
+        dropFromBack(found.get(), player);
+        return true;
+    }
+
+    /** Puts the chimpanzee on the ground behind the player; a wild one waits a while before climbing again. */
+    public static void dropFromBack(MoCChimpanzeeEntity chimpanzee, Player player) {
         chimpanzee.setResumeOnOwnerBack(false);
         chimpanzee.stopRiding();
         float yaw = player.yBodyRot * Mth.DEG_TO_RAD;
         chimpanzee.moveTo(player.getX() + Mth.sin(yaw) * RELEASE_BEHIND, player.getY(),
                 player.getZ() - Mth.cos(yaw) * RELEASE_BEHIND, player.getYRot(), 0.0F);
         chimpanzee.getNavigation().stop();
+        if (!chimpanzee.isTame()) {
+            chimpanzee.startPlayerClimbCooldown();
+        }
         syncPassengers(player);
-        return true;
     }
 
     /** Moves a chimpanzee that was on the player's back to the player's new dimension; it climbs up again there. */
