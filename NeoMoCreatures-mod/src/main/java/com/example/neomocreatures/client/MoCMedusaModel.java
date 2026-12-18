@@ -56,6 +56,13 @@ public class MoCMedusaModel<T extends MoCMedusaEntity> extends HierarchicalModel
     private static final float SNAKE_BEND_FREQUENCY = 1.2F;
     private static final int SNAKE_TAPERED_SEGMENTS = 2;
 
+    // Bust cups: small armour cups pitched so that, seen from the side, they form a "/" shape
+    private static final float BUST_PITCH = -0.75F; // Negative X rotation: top towards the body, bottom forward
+    private static final float BUST_OFFSET_X = 2.2F;
+    private static final float BUST_OFFSET_Y = -4F;
+    private static final float BUST_OFFSET_Z = -2.3F; // Pushed into the torso: only ~1 unit protrudes
+    private static final CubeDeformation BUST_DEFORMATION = new CubeDeformation(0.1F);
+
     private static final float SLITHER_SPEED = 0.08F;
     private static final float SLITHER_PHASE_STEP = 0.7F;
     private static final float IDLE_SLITHER_AMPLITUDE = 0.5F;
@@ -171,14 +178,18 @@ public class MoCMedusaModel<T extends MoCMedusaEntity> extends HierarchicalModel
         PartDefinition chest = torso.addOrReplaceChild("chest",
                 CubeListBuilder.create().texOffs(64, 48).addBox(-4F, -7F, -2.5F, 8, 7, 5),
                 PartPose.offset(0F, -5F, 0F));
+        // Right cup (viewer's left): pitched on X only, facing straight ahead
         chest.addOrReplaceChild("bust_r",
                 CubeListBuilder.create().texOffs(90, 48)
-                        .addBox(-1.5F, -2F, -2F, 3, 4, 2, new CubeDeformation(0.3F)),
-                PartPose.offsetAndRotation(-2.3F, -4F, -2.5F, 0F, 0.15F, 0F));
+                        .addBox(-1.5F, -1.5F, -1F, 3, 3, 2, BUST_DEFORMATION),
+                PartPose.offsetAndRotation(-BUST_OFFSET_X, BUST_OFFSET_Y, BUST_OFFSET_Z,
+                        BUST_PITCH, 0F, 0F));
+        // Left cup (viewer's right): same pose, mirrored texture only
         chest.addOrReplaceChild("bust_l",
                 CubeListBuilder.create().texOffs(90, 48).mirror()
-                        .addBox(-1.5F, -2F, -2F, 3, 4, 2, new CubeDeformation(0.3F)),
-                PartPose.offsetAndRotation(2.3F, -4F, -2.5F, 0F, -0.15F, 0F));
+                        .addBox(-1.5F, -1.5F, -1F, 3, 3, 2, BUST_DEFORMATION),
+                PartPose.offsetAndRotation(BUST_OFFSET_X, BUST_OFFSET_Y, BUST_OFFSET_Z,
+                        BUST_PITCH, 0F, 0F));
         chest.addOrReplaceChild("bra_band",
                 CubeListBuilder.create().texOffs(100, 48)
                         .addBox(-4F, -2F, -2.5F, 8, 1, 5, new CubeDeformation(0.35F)),
