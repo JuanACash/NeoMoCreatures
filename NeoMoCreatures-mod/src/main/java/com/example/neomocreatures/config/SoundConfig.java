@@ -19,7 +19,8 @@ public final class SoundConfig {
     private static final String OGRE_GROUP = "moc_ogre";
     private static final String WYVERN_GROUP = "wyvern";
     private static final Set<String> SILENT_ENTITIES =
-            Set.of("moc_egg", "moc_kitty_bed", "moc_litter_box", "moc_throwable_rock", "moc_summoned_rock");
+            Set.of("moc_egg", "moc_kitty_bed", "moc_litter_box", "moc_throwable_rock", "moc_summoned_rock",
+                    "moc_ogre_dynamite");
     /** Sort names for groups whose label is not simply their id ("Golem (Big)", "Wraith (Flame)"). */
     private static final Map<String, String> SORT_OVERRIDES = Map.of(
             "moc_big_golem", "golem big",

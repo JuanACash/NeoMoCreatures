@@ -284,7 +284,7 @@ public class MoCMedusaModel<T extends MoCMedusaEntity> extends HierarchicalModel
                           float netHeadYaw, float headPitch) {
         this.root.getAllParts().forEach(ModelPart::resetPose);
 
-        boolean aggressive = entity.isAggressive();
+        boolean aggressive = entity.isAngry();
         this.faceCalm.visible = !aggressive;
         this.faceAngry.visible = aggressive;
 

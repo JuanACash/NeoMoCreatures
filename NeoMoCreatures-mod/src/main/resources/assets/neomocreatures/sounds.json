@@ -695,5 +695,20 @@
       "neomocreatures:moc_wraith/wraith_dying_legacy1",
       "neomocreatures:moc_wraith/wraith_dying_legacy2"
     ]
-  }
+  },
+  "moc_medusa.ambient": {
+    "sounds": [
+      "neomocreatures:moc_medusa/medusa_voice1",
+      "neomocreatures:moc_medusa/medusa_voice2",
+      "neomocreatures:moc_medusa/medusa_voice3",
+      "neomocreatures:moc_medusa/medusa_hiss"
+    ]
+  },
+  "moc_medusa.hurt": {
+    "sounds": [
+      "neomocreatures:moc_medusa/medusa_hurt1",
+      "neomocreatures:moc_medusa/medusa_hurt2"
+    ]
+  },
+  "moc_medusa.death": { "sounds": ["neomocreatures:moc_medusa/medusa_dying"] }
 }

@@ -1,7 +1,10 @@
 package com.example.neomocreatures.entity.medusa;
 
+import java.util.List;
+
 import javax.annotation.Nullable;
 
+import com.example.neomocreatures.init.ModMobEffects;
 import com.example.neomocreatures.init.ModSounds;
 
 import net.minecraft.nbt.CompoundTag;
@@ -10,8 +13,12 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -28,6 +35,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Medusa: planned for Mo' Creatures but never released, so the wiki only gives the three
@@ -43,10 +51,23 @@ public class MoCMedusaEntity extends Monster {
     private static final double MELEE_SPEED = 1.0D;
     private static final float LOOK_DISTANCE = 8.0F;
 
+    private static final double GAZE_RANGE = 16.0D;
+    /** Same angular tolerance the Enderman uses to decide that a player is staring at it. */
+    private static final double GAZE_TOLERANCE = 0.025D;
+    private static final int GAZE_CHECK_INTERVAL_TICKS = 5;
+    private static final int PETRIFY_DURATION_TICKS = 20 * 20;
+    private static final float PETRIFY_SOUND_VOLUME = 1.0F;
+    private static final float PETRIFY_SOUND_PITCH = 0.6F;
+    /** Volume above 1.0 only extends the range, so the sound is layered to make it louder. */
+    private static final int PETRIFY_SOUND_LAYERS = 3;
+
     private static final String TAG_VARIANT = "MedusaVariant";
 
     private static final EntityDataAccessor<Integer> DATA_VARIANT =
             SynchedEntityData.defineId(MoCMedusaEntity.class, EntityDataSerializers.INT);
+
+    private static final EntityDataAccessor<Boolean> DATA_ANGRY =
+            SynchedEntityData.defineId(MoCMedusaEntity.class, EntityDataSerializers.BOOLEAN);
 
     public MoCMedusaEntity(EntityType<? extends MoCMedusaEntity> type, Level level) {
         super(type, level);
@@ -75,6 +96,7 @@ public class MoCMedusaEntity extends Monster {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_VARIANT, MedusaVariant.A.getId());
+        builder.define(DATA_ANGRY, false);
     }
 
     public MedusaVariant getVariant() {
@@ -85,9 +107,64 @@ public class MoCMedusaEntity extends Monster {
         this.entityData.set(DATA_VARIANT, variant.getId());
     }
 
+    /** While angry (angry face visible), petrifies every player that looks her in the eyes. */
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        this.entityData.set(DATA_ANGRY, this.getTarget() != null);
+        if (!this.isAngry() || this.tickCount % GAZE_CHECK_INTERVAL_TICKS != 0) {
+            return;
+        }
+        List<Player> players = this.level().getEntitiesOfClass(Player.class,
+                this.getBoundingBox().inflate(GAZE_RANGE), EntitySelector.NO_CREATIVE_OR_SPECTATOR);
+        for (Player player : players) {
+            if (!player.hasEffect(ModMobEffects.PETRIFIED) && isLookedAtBy(player)) {
+                petrify(player);
+            }
+        }
+    }
+
+    /** Enderman-style gaze check: the player's view vector must point at this entity's eyes. */
+    private boolean isLookedAtBy(Player player) {
+        Vec3 view = player.getViewVector(1.0F).normalize();
+        Vec3 toEyes = new Vec3(this.getX() - player.getX(),
+                this.getEyeY() - player.getEyeY(),
+                this.getZ() - player.getZ());
+        double distance = toEyes.length();
+        double alignment = view.dot(toEyes.normalize());
+        return alignment > 1.0D - GAZE_TOLERANCE / distance && player.hasLineOfSight(this);
+    }
+
+    private void petrify(Player player) {
+        player.addEffect(new MobEffectInstance(ModMobEffects.PETRIFIED, PETRIFY_DURATION_TICKS, 0), this);
+        // Interrupt whatever the victim was doing when the effect lands.
+        player.stopUsingItem();
+        player.closeContainer();
+        // Broadcast from the server so the victim hears it too.
+        for (int layer = 0; layer < PETRIFY_SOUND_LAYERS; layer++) {
+            this.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.BASALT_BREAK, SoundSource.HOSTILE, PETRIFY_SOUND_VOLUME, PETRIFY_SOUND_PITCH);
+        }
+    }
+
+    /** True while she has a target; drives the angry face and the gaze attack. */
+    public boolean isAngry() {
+        return this.entityData.get(DATA_ANGRY);
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return ModSounds.MEDUSA_AMBIENT.get();
+    }
+
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return ModSounds.SNAKE_HURT.get();
+        return ModSounds.MEDUSA_HURT.get();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return ModSounds.MEDUSA_DEATH.get();
     }
 
     @Override
