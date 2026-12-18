@@ -357,6 +357,7 @@ public final class ModCreativeTabs {
         output.accept(ModItems.SILVER_SKELETON_SPAWN_EGG.get());
         output.accept(ModItems.WRAITH_SPAWN_EGG.get());
         output.accept(ModItems.FLAME_WRAITH_SPAWN_EGG.get());
+        output.accept(ModItems.MEDUSA_SPAWN_EGG.get());
         output.accept(ModItems.ENT_SPAWN_EGG.get());
         output.accept(ModItems.GREEN_OGRE_SPAWN_EGG.get());
         output.accept(ModItems.FIRE_OGRE_SPAWN_EGG.get());

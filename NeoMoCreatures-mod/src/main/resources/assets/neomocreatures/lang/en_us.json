@@ -391,6 +391,7 @@
   "item.neomocreatures.ent_spawn_egg": "Ent Spawn Egg",
   "item.neomocreatures.minigolem_spawn_egg": "Mini Golem Spawn Egg",
   "item.neomocreatures.biggolem_spawn_egg": "Big Golem Spawn Egg",
+  "item.neomocreatures.medusa_spawn_egg": "Medusa Spawn Egg",
 
   "biome.neomocreatures.ogrelair": "Ogre Lair",
   "biome.neomocreatures.ogrelairswamp": "Ogre Lair Swamp",
@@ -680,6 +681,7 @@
   "entity.neomocreatures.wyvern_tier2": "Wyvern",
   "entity.neomocreatures.wyvern_mother": "Mother Wyvern",
   "entity.neomocreatures.wyvern_mother_tamed": "Mother Wyvern",
+  "entity.neomocreatures.moc_medusa": "Medusa",
   "key.neomocreatures.descend": "Descend",
   "key.neomocreatures.chimpanzee_backpack": "Open chimpanzee backpack",
   "key.categories.neomocreatures": "Mo' Creatures"

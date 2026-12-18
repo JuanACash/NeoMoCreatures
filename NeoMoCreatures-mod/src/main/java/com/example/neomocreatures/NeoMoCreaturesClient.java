@@ -127,6 +127,7 @@ public class NeoMoCreaturesClient {
                                 HumanoidModel.createMesh(
                                         CubeDeformation.NONE, 0.0F),
                                 64, 40));
+                event.registerLayerDefinition(MoCMedusaRenderer.MOC_MEDUSA_LAYER, MoCMedusaModel::createBodyLayer);
                 event.registerLayerDefinition(MoCEntRenderer.MOC_ENT_LAYER, MoCEntModel::createBodyLayer);
                 event.registerLayerDefinition(MoCMiniGolemRenderer.MOC_MINI_GOLEM_LAYER, MoCMiniGolemModel::createBodyLayer);
                 event.registerLayerDefinition(MoCBigGolemRenderer.MOC_BIG_GOLEM_LAYER, MoCBigGolemModel::createBodyLayer);
@@ -214,6 +215,7 @@ public class NeoMoCreaturesClient {
                 event.registerEntityRenderer(ModEntities.MOC_SILVER_SKELETON.get(), MoCSilverSkeletonRenderer::new);
                 event.registerEntityRenderer(ModEntities.MOC_WRAITH.get(), MoCWraithRenderer::new);
                 event.registerEntityRenderer(ModEntities.MOC_FLAME_WRAITH.get(), (MoCWraithRenderer::new));
+                event.registerEntityRenderer(ModEntities.MOC_MEDUSA.get(), MoCMedusaRenderer::new);
                 event.registerEntityRenderer(ModEntities.MOC_ENT.get(), MoCEntRenderer::new);
                 event.registerEntityRenderer(ModEntities.MOC_MINI_GOLEM.get(), MoCMiniGolemRenderer::new);
                 event.registerEntityRenderer(ModEntities.MOC_THROWABLE_ROCK.get(), MoCThrowableRockRenderer::new);

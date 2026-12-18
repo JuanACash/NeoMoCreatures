@@ -40,6 +40,7 @@ import com.example.neomocreatures.entity.manticore.MoCManticoreEntity;
 import com.example.neomocreatures.entity.mediumfish.MoCBassEntity;
 import com.example.neomocreatures.entity.mediumfish.MoCCodEntity;
 import com.example.neomocreatures.entity.mediumfish.MoCSalmonEntity;
+import com.example.neomocreatures.entity.medusa.MoCMedusaEntity;
 import com.example.neomocreatures.entity.mole.MoCMoleEntity;
 import com.example.neomocreatures.entity.monster.MoCHorseMobEntity;
 import com.example.neomocreatures.entity.mouse.MoCMouseEntity;
@@ -586,7 +587,15 @@ public class ModEntities {
                 .sized(0.6F, 1.3F)
                 .clientTrackingRange(8)
                 .build("moc_flame_wraith"));
-                
+       
+    public static final DeferredHolder<EntityType<?>, EntityType<MoCMedusaEntity>> MOC_MEDUSA =
+        ENTITY_TYPES.register("moc_medusa", () -> EntityType.Builder
+                .of(MoCMedusaEntity::new, MobCategory.MONSTER)
+                .sized(0.9F, 2.7F)
+                .eyeHeight(2.1F)
+                .clientTrackingRange(8)
+                .build("moc_medusa"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<MoCEntEntity>> MOC_ENT =
         ENTITY_TYPES.register("moc_ent", () -> EntityType.Builder
                 .of(MoCEntEntity::new, MobCategory.CREATURE)

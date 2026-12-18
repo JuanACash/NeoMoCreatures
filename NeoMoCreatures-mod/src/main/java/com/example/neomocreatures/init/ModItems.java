@@ -222,6 +222,7 @@ public class ModItems {
     public static final DeferredItem<Item> SILVER_SKELETON_SPAWN_EGG = spawnEgg("silverskeleton_spawn_egg", ModEntities.MOC_SILVER_SKELETON, 0xD3D3D3, 0xEEEEEE);
     public static final DeferredItem<Item> WRAITH_SPAWN_EGG = spawnEgg("wraith_spawn_egg", ModEntities.MOC_WRAITH, 0x2A2F26, 0xB0B0B0);
     public static final DeferredItem<Item> FLAME_WRAITH_SPAWN_EGG = spawnEgg("flamewraith_spawn_egg", ModEntities.MOC_FLAME_WRAITH, 0x000000, 0xFF7E80);
+    public static final DeferredItem<Item> MEDUSA_SPAWN_EGG = spawnEgg("medusa_spawn_egg", ModEntities.MOC_MEDUSA, 0x3A4636, 0xC8A87A);
     public static final DeferredItem<Item> ENT_SPAWN_EGG = spawnEgg("ent_spawn_egg", ModEntities.MOC_ENT, 0x957546, 0x58823D);
     public static final DeferredItem<Item> MINI_GOLEM_SPAWN_EGG = spawnEgg("minigolem_spawn_egg", ModEntities.MOC_MINI_GOLEM, 0x787878, 0x81E4E5);
     public static final DeferredItem<Item> BIG_GOLEM_SPAWN_EGG = spawnEgg("biggolem_spawn_egg", ModEntities.MOC_BIG_GOLEM, 0x4A4A4A, 0x00CCBB);
