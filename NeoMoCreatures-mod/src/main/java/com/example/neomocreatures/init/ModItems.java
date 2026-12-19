@@ -201,6 +201,7 @@ public class ModItems {
     public static final DeferredItem<Item> CAVE_OGRE_SPAWN_EGG = spawnEgg("cave_ogre_spawn_egg", ModEntities.MOC_CAVE_OGRE, 0x4D81B8, 0xBFFAFF);
     public static final DeferredItem<Item> WEREWOLF_SPAWN_EGG = spawnEgg("werewolf_spawn_egg", ModEntities.MOC_WEREWOLF, 0x8B7355, 0x2F2F2F);
     public static final DeferredItem<Item> WILD_WOLF_SPAWN_EGG = spawnEgg("wild_wolf_spawn_egg", ModEntities.MOC_WILD_WOLF, 0x4A4A4A, 0x988718);
+    public static final DeferredItem<Item> MINOTAUR_SPAWN_EGG = spawnEgg("minotaur_spawn_egg", ModEntities.MOC_MINOTAUR, 0x3E2817, 0xA08F7E);
     public static final DeferredItem<Item> BOAR_SPAWN_EGG = spawnEgg("boar_spawn_egg", ModEntities.MOC_BOAR, 0x1F1817, 0x4C3B34);
     public static final DeferredItem<Item> DEER_SPAWN_EGG = spawnEgg("deer_spawn_egg", ModEntities.MOC_DEER, 0xB0966B, 0xD1D6D4);
     public static final DeferredItem<Item> RAT_SPAWN_EGG = spawnEgg("rat_spawn_egg", ModEntities.MOC_RAT, 0x383C3B, 0xF1ADA9);

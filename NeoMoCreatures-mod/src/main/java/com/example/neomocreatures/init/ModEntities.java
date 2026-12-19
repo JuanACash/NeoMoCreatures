@@ -41,6 +41,7 @@ import com.example.neomocreatures.entity.mediumfish.MoCBassEntity;
 import com.example.neomocreatures.entity.mediumfish.MoCCodEntity;
 import com.example.neomocreatures.entity.mediumfish.MoCSalmonEntity;
 import com.example.neomocreatures.entity.medusa.MoCMedusaEntity;
+import com.example.neomocreatures.entity.minotaur.MoCMinotaurEntity;
 import com.example.neomocreatures.entity.mole.MoCMoleEntity;
 import com.example.neomocreatures.entity.monster.MoCHorseMobEntity;
 import com.example.neomocreatures.entity.mouse.MoCMouseEntity;
@@ -437,6 +438,13 @@ public class ModEntities {
                 .sized(0.9F, 0.9F)
                 .clientTrackingRange(10)
                 .build("moc_boar"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<MoCMinotaurEntity>> MOC_MINOTAUR =
+        ENTITY_TYPES.register("moc_minotaur", () -> EntityType.Builder
+                .of(MoCMinotaurEntity::new, MobCategory.CREATURE)
+                .sized(1.1F, 2.0F)
+                .clientTrackingRange(10)
+                .build("moc_minotaur"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<MoCDeerEntity>> MOC_DEER =
         ENTITY_TYPES.register("moc_deer", () -> EntityType.Builder
