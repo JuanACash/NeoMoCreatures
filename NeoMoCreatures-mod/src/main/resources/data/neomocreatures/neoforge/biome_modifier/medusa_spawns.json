@@ -1,0 +1,17 @@
+{
+  "type": "neomocreatures:config_spawns",
+  "option": "medusa_spawns",
+  "biomes": {
+    "type": "neoforge:and",
+    "values": [
+      "#minecraft:is_overworld",
+      {
+        "type": "neoforge:not",
+        "value": "#neomocreatures:no_hostile_spawns"
+      }
+    ]
+  },
+  "spawners": [
+    { "type": "neomocreatures:moc_medusa", "weight": 70, "minCount": 1, "maxCount": 1 }
+  ]
+}

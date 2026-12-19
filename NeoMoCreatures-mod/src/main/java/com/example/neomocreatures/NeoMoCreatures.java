@@ -7,6 +7,7 @@ import com.example.neomocreatures.init.CrystalBlocks;
 import com.example.neomocreatures.init.GleamingGlassBlocks;
 import com.example.neomocreatures.init.GlowMushroomBlocks;
 import com.example.neomocreatures.init.ModArmorMaterials;
+import com.example.neomocreatures.init.ModAttachmentTypes;
 import com.example.neomocreatures.init.ModBiomeModifiers;
 import com.example.neomocreatures.init.ModBlocks;
 import com.example.neomocreatures.init.ModConditions;
@@ -75,6 +76,7 @@ public class NeoMoCreatures {
         ModTrunkPlacerTypes.TRUNK_PLACER_TYPES.register(modEventBus);
         ModParticles.PARTICLE_TYPES.register(modEventBus);
         ModMobEffects.MOB_EFFECTS.register(modEventBus);
+        ModAttachmentTypes.ATTACHMENT_TYPES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModFeatures.FEATURES.register(modEventBus);
         ModStructures.STRUCTURE_TYPES.register(modEventBus);

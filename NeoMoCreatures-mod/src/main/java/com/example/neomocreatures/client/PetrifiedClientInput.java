@@ -5,15 +5,17 @@ import com.example.neomocreatures.init.ModMobEffects;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 
-/** Client-side input lock of the Petrified effect: no looking, no clicks and no inventory screens. */
+/** Client-side input lock of the Petrified effect: no looking, no clicks, no crouching and no inventory screens. */
 @EventBusSubscriber(modid = NeoMoCreatures.MODID, value = Dist.CLIENT)
 public final class PetrifiedClientInput {
 
@@ -23,7 +25,7 @@ public final class PetrifiedClientInput {
     private PetrifiedClientInput() {
     }
 
-    private static boolean isPetrified() {
+    public static boolean isPetrified() {
         LocalPlayer player = Minecraft.getInstance().player;
         return player != null && player.hasEffect(ModMobEffects.PETRIFIED);
     }
@@ -33,6 +35,22 @@ public final class PetrifiedClientInput {
         if (isPetrified()) {
             event.setMouseSensitivity(NO_TURN_SENSITIVITY);
             event.setCinematicCameraEnabled(false);
+        }
+    }
+
+    /** Zeroes every movement input so a petrified player can neither crouch nor steer a mount. */
+    @SubscribeEvent
+    public static void onMovementInput(MovementInputUpdateEvent event) {
+        if (isPetrified()) {
+            Input input = event.getInput();
+            input.up = false;
+            input.down = false;
+            input.left = false;
+            input.right = false;
+            input.forwardImpulse = 0.0F;
+            input.leftImpulse = 0.0F;
+            input.jumping = false;
+            input.shiftKeyDown = false;
         }
     }
 

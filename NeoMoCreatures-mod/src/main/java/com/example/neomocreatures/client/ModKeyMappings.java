@@ -41,7 +41,7 @@ public class ModKeyMappings {
 
         @SubscribeEvent
         public static void onClientTick(ClientTickEvent.Post event) {
-            boolean descendPressed = DESCEND.isDown();
+            boolean descendPressed = ClientRiderInput.isDescendDown();
             if (descendPressed != wasDescendPressed) {
                 wasDescendPressed = descendPressed;
                 if (Minecraft.getInstance().player != null) {
@@ -49,7 +49,7 @@ public class ModKeyMappings {
                 }
             }
 
-            boolean ascendPressed = Minecraft.getInstance().options.keyJump.isDown();
+            boolean ascendPressed = ClientRiderInput.isAscendDown();
             if (ascendPressed != wasAscendPressed) {
                 wasAscendPressed = ascendPressed;
                 if (Minecraft.getInstance().player != null) {

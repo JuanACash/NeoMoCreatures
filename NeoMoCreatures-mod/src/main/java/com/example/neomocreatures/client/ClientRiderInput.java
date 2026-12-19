@@ -22,14 +22,14 @@ public final class ClientRiderInput {
         return entity == Minecraft.getInstance().player;
     }
 
-    /** Jump key held: flying mounts climb. */
+    /** Jump key held: flying mounts climb. Always false while the local player is petrified. */
     public static boolean isAscendDown() {
-        return Minecraft.getInstance().options.keyJump.isDown();
+        return !PetrifiedClientInput.isPetrified() && Minecraft.getInstance().options.keyJump.isDown();
     }
 
-    /** Mod descend key held: flying mounts dive. */
+    /** Mod descend key held: flying mounts dive. Always false while the local player is petrified. */
     public static boolean isDescendDown() {
-        return ModKeyMappings.DESCEND.isDown();
+        return !PetrifiedClientInput.isPetrified() && ModKeyMappings.DESCEND.isDown();
     }
 
     /** True if the local player is closer than the given squared distance to the entity. */

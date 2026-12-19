@@ -120,6 +120,7 @@
   "neomocreatures.configuration.spawn.turtle_spawns": "Turtle Spawn Weight",
   "neomocreatures.configuration.spawn.werewolf_spawns": "Werewolf Spawn Weight",
   "neomocreatures.configuration.spawn.werewolf_spawns_nether": "Werewolf (Nether) Spawn Weight",
+  "neomocreatures.configuration.spawn.medusa_spawns": "Medusa Spawn Weight",
   "neomocreatures.configuration.spawn.wild_wolf_spawns": "Wild Wolf Spawn Weight",
   "neomocreatures.configuration.spawn.wraith_spawns": "Wraith Spawn Weight",
   "neomocreatures.configuration.spawn.flame_wraith_spawns": "Wraith (Flame) Spawn Weight",

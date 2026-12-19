@@ -1,17 +1,24 @@
 package com.example.neomocreatures.entity.medusa;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 import javax.annotation.Nullable;
 
+import com.example.neomocreatures.effect.PetrifiedImmunity;
+import com.example.neomocreatures.init.ModItems;
 import com.example.neomocreatures.init.ModMobEffects;
 import com.example.neomocreatures.init.ModSounds;
+import com.example.neomocreatures.util.MoCLootUtil;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -20,6 +27,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -38,9 +46,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Medusa: planned for Mo' Creatures but never released, so the wiki only gives the three
- * variants. Step 1 only: model, variants and a passive placeholder AI. Stats are placeholders
- * until the behaviour is defined.
+ * Medusa: planned for Mo' Creatures but never released.
  */
 public class MoCMedusaEntity extends Monster {
 
@@ -60,6 +66,7 @@ public class MoCMedusaEntity extends Monster {
     private static final float PETRIFY_SOUND_PITCH = 0.6F;
     /** Volume above 1.0 only extends the range, so the sound is layered to make it louder. */
     private static final int PETRIFY_SOUND_LAYERS = 3;
+    private static final float SUN_BURN_SECONDS = 8.0F;
 
     private static final String TAG_VARIANT = "MedusaVariant";
 
@@ -68,6 +75,9 @@ public class MoCMedusaEntity extends Monster {
 
     private static final EntityDataAccessor<Boolean> DATA_ANGRY =
             SynchedEntityData.defineId(MoCMedusaEntity.class, EntityDataSerializers.BOOLEAN);
+
+    /** Players who hurt her; riding a Pegasus no longer protects them from her. */
+    private final Set<UUID> provokers = new HashSet<>();
 
     public MoCMedusaEntity(EntityType<? extends MoCMedusaEntity> type, Level level) {
         super(type, level);
@@ -118,7 +128,7 @@ public class MoCMedusaEntity extends Monster {
         List<Player> players = this.level().getEntitiesOfClass(Player.class,
                 this.getBoundingBox().inflate(GAZE_RANGE), EntitySelector.NO_CREATIVE_OR_SPECTATOR);
         for (Player player : players) {
-            if (!player.hasEffect(ModMobEffects.PETRIFIED) && isLookedAtBy(player)) {
+            if (this.canPetrify(player) && isLookedAtBy(player)) {
                 petrify(player);
             }
         }
@@ -189,4 +199,49 @@ public class MoCMedusaEntity extends Monster {
         this.setVariant(variants[this.random.nextInt(variants.length)]);
         return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
+
+    /** She never targets a player riding a Pegasus or Dark Pegasus; this also drops an existing target. */
+    @Override
+    public boolean canAttack(LivingEntity target) {
+        return !this.isProtected(target) && super.canAttack(target);
+    }
+
+    /** Burns in daylight under open sky, same rule as the Zombie. */
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (!this.level().isClientSide && this.isAlive() && this.isSunBurnTick()) {
+            this.igniteForSeconds(SUN_BURN_SECONDS);
+        }
+    }
+
+    /** 0-2 reptile hide, scaling with Looting (same roll as the Crocodile). */
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, damageSource, recentlyHit);
+        int lootingLevel = MoCLootUtil.getLootingLevel(level, damageSource);
+        MoCLootUtil.dropItems(this, ModItems.REPTILE_HIDE.get(),
+                MoCLootUtil.rollWithLootingBonus(this.random, 3, lootingLevel));
+    }
+
+    private boolean canPetrify(Player player) {
+        return !player.hasEffect(ModMobEffects.PETRIFIED)
+                && !PetrifiedImmunity.isImmune(player)
+                && !this.isProtected(player);
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        boolean wasHurt = super.hurt(source, amount);
+        if (wasHurt && source.getEntity() instanceof Player attacker) {
+            this.provokers.add(attacker.getUUID());
+        }
+        return wasHurt;
+    }
+
+    /** A rider on a Pegasus is safe from her, unless that player has hurt her. */
+    private boolean isProtected(LivingEntity target) {
+        return MedusaSafeMounts.isRidingSafeMount(target) && !this.provokers.contains(target.getUUID());
+    }
+
 }

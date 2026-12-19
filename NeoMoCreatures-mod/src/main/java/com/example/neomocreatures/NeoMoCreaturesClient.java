@@ -16,10 +16,16 @@ import com.example.neomocreatures.init.OgreLairWoodBlocks;
 import com.example.neomocreatures.init.WyvwoodBlocks;
 
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.resources.PlayerSkin;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -131,6 +137,8 @@ public class NeoMoCreaturesClient {
                 event.registerLayerDefinition(MoCEntRenderer.MOC_ENT_LAYER, MoCEntModel::createBodyLayer);
                 event.registerLayerDefinition(MoCMiniGolemRenderer.MOC_MINI_GOLEM_LAYER, MoCMiniGolemModel::createBodyLayer);
                 event.registerLayerDefinition(MoCBigGolemRenderer.MOC_BIG_GOLEM_LAYER, MoCBigGolemModel::createBodyLayer);
+                event.registerLayerDefinition(PetrifiedStoneShell.WIDE_LAYER, () -> PetrifiedStoneShell.createLayer(false));
+                event.registerLayerDefinition(PetrifiedStoneShell.SLIM_LAYER, () -> PetrifiedStoneShell.createLayer(true));
     }
 
     /** Binds every entity type to its renderer. */
@@ -222,6 +230,21 @@ public class NeoMoCreaturesClient {
                 event.registerEntityRenderer(ModEntities.MOC_BIG_GOLEM.get(), MoCBigGolemRenderer::new);
                 event.registerEntityRenderer(ModEntities.MOC_SUMMONED_ROCK.get(), MoCThrowableRockRenderer::new);
                 event.registerEntityRenderer(ModEntities.MOC_OGRE_DYNAMITE.get(), MoCThrowableRockRenderer::new);
+    }
+
+    /** Adds the petrified stone shell to both player renderers (wide and slim arms). */
+    @SubscribeEvent
+    static void addPlayerLayers(EntityRenderersEvent.AddLayers event) {
+        BlockRenderDispatcher blockRenderer = event.getContext().getBlockRenderDispatcher();
+        for (PlayerSkin.Model skin : PlayerSkin.Model.values()) {
+            if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
+                boolean slim = skin == PlayerSkin.Model.SLIM;
+                ModelLayerLocation shellLayer = slim ? PetrifiedStoneShell.SLIM_LAYER : PetrifiedStoneShell.WIDE_LAYER;
+                PlayerModel<AbstractClientPlayer> shell =
+                        new PlayerModel<>(event.getEntityModels().bakeLayer(shellLayer), slim);
+                renderer.addLayer(new PetrifiedStoneLayer(renderer, blockRenderer, shell));
+            }
+        }
     }
 
     @SubscribeEvent
