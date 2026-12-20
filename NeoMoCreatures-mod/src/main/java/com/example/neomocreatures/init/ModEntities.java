@@ -442,7 +442,7 @@ public class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<MoCMinotaurEntity>> MOC_MINOTAUR =
         ENTITY_TYPES.register("moc_minotaur", () -> EntityType.Builder
                 .of(MoCMinotaurEntity::new, MobCategory.CREATURE)
-                .sized(1.1F, 2.0F)
+                .sized(1.2F, 2.4F)
                 .clientTrackingRange(10)
                 .build("moc_minotaur"));
 
