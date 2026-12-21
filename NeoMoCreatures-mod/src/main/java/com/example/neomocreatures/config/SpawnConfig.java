@@ -93,6 +93,7 @@ public final class SpawnConfig {
         DEFAULT_WEIGHTS.put("werewolf_spawns", 70);
         DEFAULT_WEIGHTS.put("werewolf_spawns_nether", 25);
         DEFAULT_WEIGHTS.put("medusa_spawns", 70);
+        DEFAULT_WEIGHTS.put("minotaur_spawns", 85);
         DEFAULT_WEIGHTS.put("wild_wolf_spawns", 100);
         DEFAULT_WEIGHTS.put("wraith_spawns", 100);
         DEFAULT_WEIGHTS.put("flame_wraith_spawns", 35);

@@ -1,0 +1,17 @@
+{
+  "type": "neomocreatures:config_spawns",
+  "option": "minotaur_spawns",
+  "biomes": {
+    "type": "neoforge:and",
+    "values": [
+      "#minecraft:is_overworld",
+      {
+        "type": "neoforge:not",
+        "value": "#neomocreatures:no_hostile_spawns"
+      }
+    ]
+  },
+  "spawners": [
+    { "type": "neomocreatures:moc_minotaur", "weight": 85, "minCount": 1, "maxCount": 1 }
+  ]
+}

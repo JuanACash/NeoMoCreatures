@@ -41,6 +41,7 @@ import static com.example.neomocreatures.init.ModEntities.MOC_MANTA_RAY;
 import static com.example.neomocreatures.init.ModEntities.MOC_MANTICORE;
 import static com.example.neomocreatures.init.ModEntities.MOC_MEDUSA;
 import static com.example.neomocreatures.init.ModEntities.MOC_MINI_GOLEM;
+import static com.example.neomocreatures.init.ModEntities.MOC_MINOTAUR;
 import static com.example.neomocreatures.init.ModEntities.MOC_MOLE;
 import static com.example.neomocreatures.init.ModEntities.MOC_MOUSE;
 import static com.example.neomocreatures.init.ModEntities.MOC_OSTRICH;
@@ -153,6 +154,7 @@ public final class ModSpawnPlacements {
         place(event, MOC_WEREWOLF.get(), SpawnPlacementTypes.ON_GROUND, solidGroundDarkOrNether());
         place(event, MOC_WILD_WOLF.get(), SpawnPlacementTypes.ON_GROUND, solidGroundInDarkness());
         place(event, MOC_MEDUSA.get(), SpawnPlacementTypes.ON_GROUND, solidGroundInDarkness());
+        place(event, MOC_MINOTAUR.get(), SpawnPlacementTypes.ON_GROUND, solidGroundInDarkness());
 
         // Small land animals
         place(event, MOC_BOAR.get(), SpawnPlacementTypes.ON_GROUND, solidGround());

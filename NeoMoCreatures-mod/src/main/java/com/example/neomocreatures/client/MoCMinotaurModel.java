@@ -28,6 +28,16 @@ public class MoCMinotaurModel<T extends MoCMinotaurEntity> extends HierarchicalM
     private static final float KNEE_BEND = 0.5F;
     private static final float ARM_SWING = 0.7F;
 
+    /** Arm angle that points the arm straight forward, compensating the body's 0.3 forward lean. */
+    private static final float SWIPE_ARM_ANGLE = -1.87F;
+    private static final float SWIPE_STRIKE_PHASE =
+            (float) MoCMinotaurEntity.SWIPE_STRIKE_TICK / MoCMinotaurEntity.SWIPE_DURATION_TICKS;
+
+    /** Extra forward lean of the torso on all fours (added to the resting 0.3). */
+    private static final float CHARGE_BODY_LEAN = 1.05F;
+    /** Head pitch in world terms; around 1.1 to 1.3 points the horns forward like a charging bull. */
+    private static final float CHARGE_HEAD_DOWN = 1.1F;
+
     private final ModelPart root;
     private final ModelPart body;
     private final ModelPart head;
@@ -185,5 +195,51 @@ public class MoCMinotaurModel<T extends MoCMinotaurEntity> extends HierarchicalM
         this.leftArm.zRot -= breath;
         this.rightArm.zRot += breath;
         this.body.xRot += Mth.sin(ageInTicks * 0.067F) * 0.01F;
+
+        this.animateChargePose(entity, ageInTicks);
+        this.animateSwipe(entity, ageInTicks);
     }
+
+    /** Arms go from hanging down to straight forward at the strike tick, then return to rest. */
+    private void animateSwipe(T entity, float ageInTicks) {
+        float partialTick = ageInTicks - entity.tickCount;
+        float raise = swipeRaiseAmount(entity.getSwipeProgress(partialTick));
+        if (raise <= 0.0F) {
+            return;
+        }
+        this.leftArm.xRot = Mth.lerp(raise, this.leftArm.xRot, SWIPE_ARM_ANGLE);
+        this.rightArm.xRot = Mth.lerp(raise, this.rightArm.xRot, SWIPE_ARM_ANGLE);
+        this.leftArm.zRot = Mth.lerp(raise, this.leftArm.zRot, 0.0F);
+        this.rightArm.zRot = Mth.lerp(raise, this.rightArm.zRot, 0.0F);
+    }
+
+    /** Leans the torso forward, keeps the arms hanging as front legs and lowers the head. */
+    private void animateChargePose(T entity, float ageInTicks) {
+        float partialTick = ageInTicks - entity.tickCount;
+        float pose = entity.getChargePoseAmount(partialTick);
+        if (pose <= 0.0F) {
+            return;
+        }
+        float lean = pose * CHARGE_BODY_LEAN;
+        this.body.xRot += lean;
+        // Counter-rotate the arms so they keep pointing down (arms and head are children of the body)
+        this.leftArm.xRot -= lean;
+        this.rightArm.xRot -= lean;
+        // Cancel the lean on the head, then pitch it down so the horns point forward
+        this.head.xRot += pose * CHARGE_HEAD_DOWN - lean;
+    }
+
+    /** 0 = rest, 1 = arms fully forward. Accelerates into the hit, then recovers. */
+    private static float swipeRaiseAmount(float progress) {
+        if (progress <= 0.0F) {
+            return 0.0F;
+        }
+        if (progress < SWIPE_STRIKE_PHASE) {
+            float t = progress / SWIPE_STRIKE_PHASE;
+            return t * t;
+        }
+        float recovery = (progress - SWIPE_STRIKE_PHASE) / (1.0F - SWIPE_STRIKE_PHASE);
+        return 1.0F - recovery;
+    }
+
 }

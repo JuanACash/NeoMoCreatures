@@ -710,5 +710,16 @@
       "neomocreatures:moc_medusa/medusa_hurt2"
     ]
   },
-  "moc_medusa.death": { "sounds": ["neomocreatures:moc_medusa/medusa_dying"] }
+  "moc_medusa.death": { "sounds": ["neomocreatures:moc_medusa/medusa_dying"] },
+  "moc_minotaur.death": {
+    "sounds": [
+      "neomocreatures:moc_minotaur/minotaur_dying"
+    ]
+  },
+
+  "moc_minotaur.charge": {
+    "sounds": [
+      "neomocreatures:moc_minotaur/minotaur_charge"
+    ]
+  }
 }
