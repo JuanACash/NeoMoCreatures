@@ -1,9 +1,0 @@
-{
-  "replace": false,
-  "values": [
-    "neomocreatures:scorp_boots_cave", "neomocreatures:scorp_boots_dirt", "neomocreatures:scorp_boots_nether",
-    "neomocreatures:scorp_boots_frost", "neomocreatures:scorp_boots_undead",
-    "neomocreatures:ancient_silver_boots",
-    "neomocreatures:fur_boots", "neomocreatures:reptile_boots", "neomocreatures:hide_boots"
-  ]
-}

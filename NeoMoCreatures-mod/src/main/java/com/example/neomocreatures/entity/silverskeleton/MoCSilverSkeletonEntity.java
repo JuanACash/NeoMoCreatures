@@ -19,6 +19,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -53,6 +54,9 @@ public class MoCSilverSkeletonEntity extends Monster {
     private static final double ATTACK_SPEED = 1.0D;
 
     private static final int ATTACK_ANIMATION_TICKS = 10;
+    /** Entity events that start each arm's swing animation on the client. */
+    private static final byte LEFT_ATTACK_EVENT = 4;
+    private static final byte RIGHT_ATTACK_EVENT = 5;
 
     /** Wiki: "significantly increase" its speed once it notices the player — matches the sprint
      *  animation the model already reads via isSprinting(). */
@@ -134,12 +138,18 @@ public class MoCSilverSkeletonEntity extends Monster {
             return;
         }
         AABB area = this.getBoundingBox().inflate(JOCKEY_SEARCH_RADIUS_XZ, JOCKEY_SEARCH_RADIUS_Y, JOCKEY_SEARCH_RADIUS_XZ);
-        for (LivingEntity mount : this.level().getEntitiesOfClass(LivingEntity.class, area,
-                e -> e.getVehicle() == null && (e instanceof MoCManticoreEntity || e instanceof MoCWildWolfEntity
-                        || e instanceof MoCScorpionEntity || e instanceof MoCHorseMobEntity))) {
+        for (LivingEntity mount : this.level().getEntitiesOfClass(LivingEntity.class, area, this::canJockey)) {
             this.startRiding(mount);
             break;
         }
+    }
+
+    /** Only free, untamed mounts of the supported species can be ridden. */
+    private boolean canJockey(LivingEntity mount) {
+        boolean supported = mount instanceof MoCManticoreEntity || mount instanceof MoCWildWolfEntity
+                || mount instanceof MoCScorpionEntity || mount instanceof MoCHorseMobEntity;
+        boolean tamed = mount instanceof TamableAnimal tamable && tamable.isTame();
+        return supported && !tamed && !mount.isVehicle() && mount.getVehicle() == null;
     }
 
     /** Wiki: burns at dawn once the sun is high enough, unless in shade or water — same rule vanilla
@@ -160,12 +170,27 @@ public class MoCSilverSkeletonEntity extends Monster {
     /** Original: startAttackAnimation() — a random arm on every hit. */
     @Override
     public boolean doHurtTarget(Entity target) {
-        if (this.random.nextInt(2) == 0) {
+        byte event = this.random.nextBoolean() ? LEFT_ATTACK_EVENT : RIGHT_ATTACK_EVENT;
+        this.startAttackAnimation(event);
+        this.level().broadcastEntityEvent(this, event);
+        return super.doHurtTarget(target);
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == LEFT_ATTACK_EVENT || id == RIGHT_ATTACK_EVENT) {
+            this.startAttackAnimation(id);
+        } else {
+            super.handleEntityEvent(id);
+        }
+    }
+
+    private void startAttackAnimation(byte event) {
+        if (event == LEFT_ATTACK_EVENT) {
             this.attackCounterLeft = 1;
         } else {
             this.attackCounterRight = 1;
         }
-        return super.doHurtTarget(target);
     }
 
     /** Replaces the old MobType.UNDEAD (removed in 1.21.1): heals from harm, is hurt by healing,

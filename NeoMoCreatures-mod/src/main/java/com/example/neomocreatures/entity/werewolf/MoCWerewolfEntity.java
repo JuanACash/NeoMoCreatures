@@ -1,10 +1,10 @@
 package com.example.neomocreatures.entity.werewolf;
 
+import javax.annotation.Nullable;
+
 import com.example.neomocreatures.init.ModItems;
 import com.example.neomocreatures.init.ModSounds;
 import com.example.neomocreatures.util.MoCLootUtil;
-
-import javax.annotation.Nullable;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -255,6 +255,11 @@ public class MoCWerewolfEntity extends Monster {
             return;
         }
 
+        // The Nether has no day cycle: werewolves are always in wolf form there
+        if (this.isHumanForm() && this.level().dimension() == Level.NETHER) {
+            this.applyForm(false);
+        }
+
         boolean wantsToTransform = (this.isNight() && this.isHumanForm()) || (!this.isNight() && !this.isHumanForm());
         if (!this.transforming && wantsToTransform && this.random.nextInt(TRANSFORM_TRIGGER_CHANCE) == 0) {
             this.transforming = true;
@@ -298,9 +303,17 @@ public class MoCWerewolfEntity extends Monster {
     }
 
     private void completeTransform() {
+        this.applyForm(!this.isHumanForm());
+        for (int i = 0; i < 30; i++) {
+            this.level().addParticle(ParticleTypes.POOF,
+                    this.getX() + (this.random.nextDouble() - 0.5D), this.getY() + this.random.nextDouble() * this.getBbHeight(),
+                    this.getZ() + (this.random.nextDouble() - 0.5D), 0.0D, 0.05D, 0.0D);
+        }
+    }
+
+    private void applyForm(boolean nowHuman) {
         this.transforming = false;
         this.transformTicks = 0;
-        boolean nowHuman = !this.isHumanForm();
         this.entityData.set(DATA_HUMAN_FORM, nowHuman);
         // Original: selectType() only ever rolls once, the first time the entity is created — never
         // again on a later transform. Re-rolling here (as an earlier draft did) is what was making
@@ -316,11 +329,6 @@ public class MoCWerewolfEntity extends Monster {
             this.setScaleAttribute(WOLF_SCALE);
         }
         this.refreshDimensions();
-        for (int i = 0; i < 30; i++) {
-            this.level().addParticle(ParticleTypes.POOF,
-                    this.getX() + (this.random.nextDouble() - 0.5D), this.getY() + this.random.nextDouble() * this.getBbHeight(),
-                    this.getZ() + (this.random.nextDouble() - 0.5D), 0.0D, 0.05D, 0.0D);
-        }
     }
 
 

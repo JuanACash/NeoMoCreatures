@@ -534,7 +534,8 @@ public class MoCManticoreEntity extends TamableAnimal implements GrowthScaled, E
         if (isSaddled() && this.getFirstPassenger() instanceof Player player && this.hasPassenger(player)) {
             return player;
         }
-        return null;
+        // Wild mounts are steered by their mob rider, like vanilla jockeys; tamed ones are not
+        return this.isTame() ? null : super.getControllingPassenger();
     }
 
     @Override
@@ -547,6 +548,18 @@ public class MoCManticoreEntity extends TamableAnimal implements GrowthScaled, E
         double z = this.getZ() + Math.cos(yaw) * RIDER_FORWARD;
         double y = this.getY() + RIDER_HEIGHT * this.getScale();
         moveFunction.accept(passenger, x, y, z);
+
+        // Players keep free look; mob riders must face the same way as the mount
+        if (passenger instanceof LivingEntity rider && !(rider instanceof Player)) {
+            this.alignMobRider(rider);
+        }
+    }
+
+    /** Runs after the rider's AI each tick, so its look goals cannot spin it. */
+    private void alignMobRider(LivingEntity rider) {
+        rider.setYRot(this.yBodyRot);
+        rider.yBodyRot = this.yBodyRot;
+        rider.yHeadRot = this.yBodyRot;
     }
 
     @Override

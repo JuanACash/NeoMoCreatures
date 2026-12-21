@@ -17,6 +17,15 @@ public class MoCSilverSkeletonModel<T extends MoCSilverSkeletonEntity> extends H
 
     private static final float RADIAN = ModelAnimations.DEGREES_PER_RADIAN;
 
+    // Riding pose angles, in radians
+    private static final float SITTING_THIGH_PITCH = -1.4137167F;
+    private static final float SITTING_LEG_SPREAD = 0.5F;
+    private static final float SITTING_KNEE_BEND = 1.2F;
+    private static final float SITTING_ARM_LIFT = -Mth.PI / 5.0F;
+    // Riding offsets, in model pixels (+X is the skeleton's left, +Y is down)
+    private static final float SITTING_OFFSET_LEFT = 0.25F;
+    private static final float SITTING_OFFSET_DOWN = 2.0F;
+
     private final ModelPart root;
     private final ModelPart head;
     private final ModelPart body;
@@ -133,6 +142,15 @@ public class MoCSilverSkeletonModel<T extends MoCSilverSkeletonEntity> extends H
         return LayerDefinition.create(mesh, 64, 64);
     }
 
+    /** Spreads the thighs around the mount and lets the shins hang down. */
+    private void applySittingLegPose() {
+        this.rightThigh.xRot = this.rightKnee.xRot = SITTING_THIGH_PITCH;
+        this.leftThigh.xRot = this.leftKnee.xRot = SITTING_THIGH_PITCH;
+        this.rightThigh.yRot = this.rightKnee.yRot = SITTING_LEG_SPREAD;
+        this.leftThigh.yRot = this.leftKnee.yRot = -SITTING_LEG_SPREAD;
+        this.rightLeg.xRot = this.leftLeg.xRot = SITTING_KNEE_BEND;
+    }
+
     @Override
     public ModelPart root() {
         return this.root;
@@ -161,6 +179,12 @@ public class MoCSilverSkeletonModel<T extends MoCSilverSkeletonEntity> extends H
             this.rightArm.xRot = leftLegX;
         } else {
             this.rightArm.xRot = -(Mth.cos(rightAttack * 0.18F) * 3.0F);
+        }
+
+        // Applied before the hands and swords copy the arm rotation
+        if (this.riding) {
+            this.leftArm.xRot += SITTING_ARM_LIFT;
+            this.rightArm.xRot += SITTING_ARM_LIFT;
         }
 
         this.leftSwordB.xRot = this.leftSwordC.xRot = this.leftArm.xRot;
@@ -200,6 +224,13 @@ public class MoCSilverSkeletonModel<T extends MoCSilverSkeletonEntity> extends H
         }
         this.rightLeg.xRot = leftLegLower;
         this.leftLeg.xRot = rightLegLower;
+
+        // Always assigned so the offset is cleared after dismounting
+        this.root.x = this.riding ? SITTING_OFFSET_LEFT : 0.0F;
+        this.root.y = this.riding ? SITTING_OFFSET_DOWN : 0.0F;
+        if (this.riding) {
+            this.applySittingLegPose();
+        }
 
         boolean sprinting = skeleton.isSprinting();
         this.body.xRot = sprinting && limbSwingAmount > 0.3F ? -limbSwingAmount * 20.0F / RADIAN : 0.0F;

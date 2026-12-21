@@ -49,6 +49,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
@@ -62,7 +63,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -83,6 +86,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -162,14 +166,24 @@ public class MoCWyvernEntity extends TamableAnimal implements EggHatchable, HasC
         } else if (!level.isClientSide) {
             setVariant(WyvernVariant.randomWild(this.random));
         }
+    }
 
-        // 50/50 ground or air at spawn — only actually lands if there's solid
-        // ground right below it; otherwise it just starts flying regardless.
-        if (!level.isClientSide) {
-            boolean wantsGround = this.random.nextBoolean();
-            boolean solidGroundBelow = level.getBlockState(this.blockPosition().below()).canOcclude();
-            setIsFlying(!(wantsGround && solidGroundBelow));
-        }
+    @Nullable
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
+                                        MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData) {
+        this.rollInitialFlightState(level);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+    }
+
+    /**
+     * 50/50 ground or air at spawn; it only lands if there is solid ground right below.
+     * Must read through the given accessor: the server level deadlocks during world generation.
+     */
+    private void rollInitialFlightState(ServerLevelAccessor level) {
+        boolean wantsGround = this.random.nextBoolean();
+        boolean solidGroundBelow = level.getBlockState(this.blockPosition().below()).canOcclude();
+        this.setIsFlying(!(wantsGround && solidGroundBelow));
     }
 
     @Override

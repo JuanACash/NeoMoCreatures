@@ -1,9 +1,0 @@
-{
-  "replace": false,
-  "values": [
-    "neomocreatures:scorp_plate_cave", "neomocreatures:scorp_plate_dirt", "neomocreatures:scorp_plate_nether",
-    "neomocreatures:scorp_plate_frost", "neomocreatures:scorp_plate_undead",
-    "neomocreatures:ancient_silver_chestplate",
-    "neomocreatures:fur_chest", "neomocreatures:reptile_plate", "neomocreatures:hide_chest"
-  ]
-}

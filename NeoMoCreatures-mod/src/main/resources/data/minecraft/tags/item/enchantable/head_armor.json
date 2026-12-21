@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "neomocreatures:ancient_silver_helmet",
+    "neomocreatures:fur_helmet",
+    "neomocreatures:hide_helmet",
+    "neomocreatures:reptile_helmet",
+    "neomocreatures:scorp_helmet_cave",
+    "neomocreatures:scorp_helmet_dirt",
+    "neomocreatures:scorp_helmet_nether",
+    "neomocreatures:scorp_helmet_frost",
+    "neomocreatures:scorp_helmet_undead"
+  ]
+}

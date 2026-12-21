@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "neomocreatures:ancient_silver_leggings",
+    "neomocreatures:fur_legs",
+    "neomocreatures:hide_legs",
+    "neomocreatures:reptile_legs",
+    "neomocreatures:scorp_legs_cave",
+    "neomocreatures:scorp_legs_dirt",
+    "neomocreatures:scorp_legs_nether",
+    "neomocreatures:scorp_legs_frost",
+    "neomocreatures:scorp_legs_undead"
+  ]
+}

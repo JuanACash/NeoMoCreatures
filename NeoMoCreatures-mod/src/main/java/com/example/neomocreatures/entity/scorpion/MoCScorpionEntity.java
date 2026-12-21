@@ -436,7 +436,8 @@ public class MoCScorpionEntity extends TamableAnimal implements GrowthScaled, Eg
         if (isSaddled() && this.getFirstPassenger() instanceof Player player && this.hasPassenger(player)) {
             return player;
         }
-        return null;
+        // Wild mounts are steered by their mob rider, like vanilla jockeys; tamed ones are not
+        return this.isTame() ? null : super.getControllingPassenger();
     }
 
     @Override
@@ -457,8 +458,14 @@ public class MoCScorpionEntity extends TamableAnimal implements GrowthScaled, Eg
         double z = this.getZ() + Math.cos(yaw) * RIDER_FORWARD;
         double y = this.getY() + RIDER_HEIGHT * this.getScale();
         moveFunction.accept(passenger, x, y, z);
-    }
 
+        // Runs after the rider's AI, so its look goals cannot spin it; players keep free look
+        if (passenger instanceof LivingEntity rider && !(rider instanceof Player)) {
+            rider.setYRot(this.yBodyRot);
+            rider.yBodyRot = this.yBodyRot;
+            rider.yHeadRot = this.yBodyRot;
+        }
+    }
     /** Wiki: same speed forward/backward, but very slow moving sideways. */
     @Override
     protected Vec3 getRiddenInput(Player player, Vec3 travelVector) {
