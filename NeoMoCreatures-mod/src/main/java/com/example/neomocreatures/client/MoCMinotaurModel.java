@@ -12,16 +12,20 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
 /**
- * Minotaur model built from the reference renders (no original model exists).
- * UV sheet is 128x64 model units; the PNGs are 256x128 (2 texels per unit, same density as the Werewolf).
- * Legs use three segments (thigh, calf, shin) plus hoof so the knee folds like "/ ¬ / []".
+ * Minotaur model (bull-like, hunched), built from the reference image and the measurements given for
+ * every body part. UV sheet is 128x128 model units; the PNGs are 256x256 (2 texels per unit, same
+ * density as the Werewolf).
+ * <p>
+ * Legs are chained as thigh -> mid (knee) -> shin -> hoof so the leg forms a Z: the thigh slants forward, the short mid piece goes back almost horizontally, and the shin drops to the hoof.
+ * The thigh sinks into the stomach, the mid piece sinks into the thigh and the hoof sinks into the
+ * shin, so every joint looks connected.
  */
 public class MoCMinotaurModel<T extends MoCMinotaurEntity> extends HierarchicalModel<T> {
 
     private static final float DEG_TO_RAD = (float) (Math.PI / 180.0D);
     private static final float LIMB_FREQUENCY = 0.6662F;
     private static final float THIGH_SWING = 0.6F;
-    private static final float CALF_BEND = 0.5F;
+    private static final float KNEE_BEND = 0.5F;
     private static final float ARM_SWING = 0.7F;
 
     private final ModelPart root;
@@ -31,8 +35,10 @@ public class MoCMinotaurModel<T extends MoCMinotaurEntity> extends HierarchicalM
     private final ModelPart rightArm;
     private final ModelPart leftThigh;
     private final ModelPart rightThigh;
-    private final ModelPart leftCalf;
-    private final ModelPart rightCalf;
+    private final ModelPart leftMid;
+    private final ModelPart rightMid;
+    private final ModelPart leftHoof;
+    private final ModelPart rightHoof;
 
     public MoCMinotaurModel(ModelPart root) {
         this.root = root;
@@ -42,8 +48,10 @@ public class MoCMinotaurModel<T extends MoCMinotaurEntity> extends HierarchicalM
         this.rightArm = this.body.getChild("right_arm");
         this.leftThigh = root.getChild("left_thigh");
         this.rightThigh = root.getChild("right_thigh");
-        this.leftCalf = this.leftThigh.getChild("left_calf");
-        this.rightCalf = this.rightThigh.getChild("right_calf");
+        this.leftMid = this.leftThigh.getChild("left_mid");
+        this.rightMid = this.rightThigh.getChild("right_mid");
+        this.leftHoof = this.leftMid.getChild("left_shin").getChild("left_hoof");
+        this.rightHoof = this.rightMid.getChild("right_shin").getChild("right_hoof");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -52,105 +60,94 @@ public class MoCMinotaurModel<T extends MoCMinotaurEntity> extends HierarchicalM
 
         PartDefinition body = root.addOrReplaceChild("body",
                 CubeListBuilder.create()
-                        .texOffs(48, 20).addBox(-4.5F, -4F, -3.5F, 9F, 4F, 7F)
-                        .texOffs(48, 0).addBox(-6.5F, -14F, -4.5F, 13F, 10F, 9F),
-                PartPose.offsetAndRotation(0F, 9F, 0F, 0.12F, 0F, 0F));
+                        .texOffs(76, 72).addBox(-7F, -9F, -6F, 14F, 10F, 12F)
+                        .texOffs(0, 38).addBox(-12F, -25F, -10F, 24F, 16F, 18F),
+                PartPose.offsetAndRotation(0F, -1.64F, 0F, 0.3F, 0F, 0F));
 
         PartDefinition head = body.addOrReplaceChild("head",
                 CubeListBuilder.create()
-                        .texOffs(92, 0).addBox(-4F, -8F, -7F, 8F, 8F, 8F),
-                PartPose.offsetAndRotation(0F, -13.5F, -3F, 0.18F, 0F, 0F));
+                        .texOffs(32, 72).addBox(-6F, -14F, -8F, 12F, 15F, 10F),
+                PartPose.offsetAndRotation(0F, -22F, -4F, -0.1F, 0F, 0F));
 
-        head.addOrReplaceChild("snout",
+        PartDefinition snout = head.addOrReplaceChild("snout",
                 CubeListBuilder.create()
-                        .texOffs(40, 32).addBox(-2.5F, -3F, -12F, 5F, 4F, 5F),
+                        .texOffs(0, 98).addBox(-4F, -10F, -15.5F, 8F, 8F, 8F),
                 PartPose.ZERO);
 
-        // Fur bulges on top of the head, where the horns grow out
-        head.addOrReplaceChild("left_tuft",
+        PartDefinition leftHorn = head.addOrReplaceChild("left_horn",
                 CubeListBuilder.create()
-                        .texOffs(92, 32).addBox(1F, -11F, -6F, 3F, 3F, 5F),
-                PartPose.ZERO);
-
-        head.addOrReplaceChild("right_tuft",
-                CubeListBuilder.create()
-                        .texOffs(92, 32).addBox(-4F, -11F, -6F, 3F, 3F, 5F),
-                PartPose.ZERO);
-
-        // Horn: thick flat piece going sideways, then the horn rising at its end
-        head.addOrReplaceChild("left_horn",
-                CubeListBuilder.create()
-                        .texOffs(44, 42).addBox(4F, -10F, -6F, 4F, 2F, 5F)
-                        .texOffs(62, 42).addBox(6F, -15F, -4.5F, 2F, 5F, 2F),
-                PartPose.ZERO);
-
-        head.addOrReplaceChild("right_horn",
-                CubeListBuilder.create()
-                        .texOffs(70, 42).addBox(-8F, -10F, -6F, 4F, 2F, 5F)
-                        .texOffs(88, 42).addBox(-8F, -15F, -4.5F, 2F, 5F, 2F),
+                        .texOffs(88, 114).addBox(4F, -16F, -5F, 2F, 2F, 4F)
+                        .texOffs(40, 114).addBox(4F, -13.5F, -5F, 8F, 3F, 4F)
+                        .texOffs(64, 98).addBox(10F, -23.5F, -4F, 2F, 10F, 2F),
                 PartPose.ZERO);
 
         PartDefinition leftArm = body.addOrReplaceChild("left_arm",
                 CubeListBuilder.create()
-                        .texOffs(0, 0).addBox(-3F, 0F, -3F, 6F, 14F, 6F),
-                PartPose.offsetAndRotation(9.7F, -14F, 0F, 0F, 0F, -0.09F));
-
-        leftArm.addOrReplaceChild("left_hand",
-                CubeListBuilder.create()
-                        .texOffs(80, 20).addBox(-3F, 0F, -3F, 6F, 4F, 6F),
-                PartPose.offset(0F, 14F, 0F));
-
-        PartDefinition rightArm = body.addOrReplaceChild("right_arm",
-                CubeListBuilder.create()
-                        .texOffs(24, 0).addBox(-3F, 0F, -3F, 6F, 14F, 6F),
-                PartPose.offsetAndRotation(-9.7F, -14F, 0F, 0F, 0F, 0.09F));
-
-        rightArm.addOrReplaceChild("right_hand",
-                CubeListBuilder.create()
-                        .texOffs(104, 20).addBox(-3F, 0F, -3F, 6F, 4F, 6F),
-                PartPose.offset(0F, 14F, 0F));
+                        .texOffs(0, 0).addBox(-5F, 0F, -5F, 10F, 28F, 10F),
+                PartPose.offsetAndRotation(17F, -24F, -1F, -0.3F, 0F, -0.05F));
 
         PartDefinition leftThigh = root.addOrReplaceChild("left_thigh",
                 CubeListBuilder.create()
-                        .texOffs(0, 20).addBox(-3F, 0F, -3F, 6F, 6F, 6F),
-                PartPose.offsetAndRotation(3.2F, 8.7F, 1.5F, -0.75F, 0F, 0F));
+                        .texOffs(84, 38).addBox(-4F, 0F, -4F, 8F, 18F, 8F),
+                PartPose.offsetAndRotation(6F, -4.64F, 1F, -0.45F, 0F, 0F));
 
-        PartDefinition leftCalf = leftThigh.addOrReplaceChild("left_calf",
+        // Mid piece starts at the back-bottom of the thigh and points backwards (visible step)
+        PartDefinition leftMid = leftThigh.addOrReplaceChild("left_mid",
                 CubeListBuilder.create()
-                        .texOffs(0, 32).addBox(-2.5F, 0F, -2.5F, 5F, 5F, 5F),
-                PartPose.offsetAndRotation(0F, 6F, 0F, 1.35F, 0F, 0F));
+                        .texOffs(80, 98).addBox(-2F, 0F, -2F, 4F, 6F, 4F),
+                // Mid: glued to the back face of the thigh, flush with its bottom end, same rotation
+                PartPose.offsetAndRotation(0F, 12F, 6F, 0F, 0F, 0F));
 
-        PartDefinition leftShin = leftCalf.addOrReplaceChild("left_shin",
+        // Shin hangs from the end of the mid piece, parallel to the thigh
+        PartDefinition leftShin = leftMid.addOrReplaceChild("left_shin",
                 CubeListBuilder.create()
-                        .texOffs(60, 32).addBox(-2F, 0F, -2F, 4F, 5F, 4F),
-                PartPose.offsetAndRotation(0F, 5F, 0F, -0.9F, 0F, 0F));
+                        .texOffs(32, 98).addBox(-2F, 0F, -2F, 4F, 12F, 4F),
+                // Shin: glued to the back face of the mid, top aligned with the mid's top, same rotation
+                PartPose.offsetAndRotation(0F, 0F, 4F, 0F, 0F, 0F));
 
-        leftShin.addOrReplaceChild("left_hoof",
+        // Hoof rotation cancels the chain (-0.45 + 2.02 - 2.02 + 0.45 = 0) so it stays flat on the ground
+        PartDefinition leftHoof = leftShin.addOrReplaceChild("left_hoof",
                 CubeListBuilder.create()
-                        .texOffs(0, 42).addBox(-2.5F, 0F, -3.5F, 5F, 2F, 6F),
-                PartPose.offsetAndRotation(0F, 5F, 0F, 0.3F, 0F, 0F));
+                        .texOffs(96, 98).addBox(-3F, 0F, -4F, 6F, 4F, 6F),
+                // Hoof: sunk into the bottom of the shin; counter-rotation keeps it flat on the ground
+                PartPose.offsetAndRotation(0F, 10.5F, 0F, 0.45F, 0F, 0F));
+
+        PartDefinition rightHorn = head.addOrReplaceChild("right_horn",
+                CubeListBuilder.create()
+                        .texOffs(100, 114).addBox(-6F, -16F, -5F, 2F, 2F, 4F)
+                        .texOffs(64, 114).addBox(-12F, -13.5F, -5F, 8F, 3F, 4F)
+                        .texOffs(72, 98).addBox(-12F, -23.5F, -4F, 2F, 10F, 2F),
+                PartPose.ZERO);
+
+        PartDefinition rightArm = body.addOrReplaceChild("right_arm",
+                CubeListBuilder.create()
+                        .texOffs(40, 0).addBox(-5F, 0F, -5F, 10F, 28F, 10F),
+                PartPose.offsetAndRotation(-17F, -24F, -1F, -0.3F, 0F, 0.05F));
 
         PartDefinition rightThigh = root.addOrReplaceChild("right_thigh",
                 CubeListBuilder.create()
-                        .texOffs(24, 20).addBox(-3F, 0F, -3F, 6F, 6F, 6F),
-                PartPose.offsetAndRotation(-3.2F, 8.7F, 1.5F, -0.75F, 0F, 0F));
+                        .texOffs(0, 72).addBox(-4F, 0F, -4F, 8F, 18F, 8F),
+                PartPose.offsetAndRotation(-6F, -4.64F, 1F, -0.45F, 0F, 0F));
 
-        PartDefinition rightCalf = rightThigh.addOrReplaceChild("right_calf",
+        PartDefinition rightMid = rightThigh.addOrReplaceChild("right_mid",
                 CubeListBuilder.create()
-                        .texOffs(20, 32).addBox(-2.5F, 0F, -2.5F, 5F, 5F, 5F),
-                PartPose.offsetAndRotation(0F, 6F, 0F, 1.35F, 0F, 0F));
+                        .texOffs(0, 114).addBox(-2F, 0F, -2F, 4F, 6F, 4F),
+                // Mid: glued to the back face of the thigh, flush with its bottom end, same rotation
+                PartPose.offsetAndRotation(0F, 12F, 6F, 0F, 0F, 0F));
 
-        PartDefinition rightShin = rightCalf.addOrReplaceChild("right_shin",
+        PartDefinition rightShin = rightMid.addOrReplaceChild("right_shin",
                 CubeListBuilder.create()
-                        .texOffs(76, 32).addBox(-2F, 0F, -2F, 4F, 5F, 4F),
-                PartPose.offsetAndRotation(0F, 5F, 0F, -0.9F, 0F, 0F));
+                        .texOffs(48, 98).addBox(-2F, 0F, -2F, 4F, 12F, 4F),
+                // Shin: glued to the back face of the mid, top aligned with the mid's top, same rotation
+                PartPose.offsetAndRotation(0F, 0F, 4F, 0F, 0F, 0F));
 
-        rightShin.addOrReplaceChild("right_hoof",
+        PartDefinition rightHoof = rightShin.addOrReplaceChild("right_hoof",
                 CubeListBuilder.create()
-                        .texOffs(22, 42).addBox(-2.5F, 0F, -3.5F, 5F, 2F, 6F),
-                PartPose.offsetAndRotation(0F, 5F, 0F, 0.3F, 0F, 0F));
+                        .texOffs(16, 114).addBox(-3F, 0F, -4F, 6F, 4F, 6F),
+                // Hoof: sunk into the bottom of the shin; counter-rotation keeps it flat on the ground
+                PartPose.offsetAndRotation(0F, 10.5F, 0F, 0.45F, 0F, 0F));
 
-        return LayerDefinition.create(mesh, 128, 64);
+        return LayerDefinition.create(mesh, 128, 128);
     }
 
     @Override
@@ -167,10 +164,19 @@ public class MoCMinotaurModel<T extends MoCMinotaurEntity> extends HierarchicalM
         this.head.xRot += headPitch * DEG_TO_RAD;
 
         float swing = Mth.cos(limbSwing * LIMB_FREQUENCY) * limbSwingAmount;
-        this.rightThigh.xRot += swing * THIGH_SWING;
-        this.leftThigh.xRot -= swing * THIGH_SWING;
-        this.rightCalf.xRot += Math.max(0.0F, -swing) * CALF_BEND;
-        this.leftCalf.xRot += Math.max(0.0F, swing) * CALF_BEND;
+        float rightThighSwing = swing * THIGH_SWING;
+        float leftThighSwing = -swing * THIGH_SWING;
+        float rightKnee = Math.max(0.0F, -swing) * KNEE_BEND;
+        float leftKnee = Math.max(0.0F, swing) * KNEE_BEND;
+
+        this.rightThigh.xRot += rightThighSwing;
+        this.leftThigh.xRot += leftThighSwing;
+        this.rightMid.xRot += rightKnee;
+        this.leftMid.xRot += leftKnee;
+        // Counter-rotate the hooves so they stay flat while the leg swings
+        this.rightHoof.xRot -= rightThighSwing + rightKnee;
+        this.leftHoof.xRot -= leftThighSwing + leftKnee;
+
         this.leftArm.xRot += swing * ARM_SWING;
         this.rightArm.xRot -= swing * ARM_SWING;
 
