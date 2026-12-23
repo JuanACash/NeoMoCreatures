@@ -553,6 +553,15 @@ public class MoCTurtleEntity extends TamableAnimal implements CarriedPet, Growth
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        // Healing is open to every player
+        if (this.isTame() && isTurtleFood(stack) && this.getHealth() < this.getMaxHealth()) {
+            if (!this.level().isClientSide) {
+                this.heal(this.getMaxHealth());
+                this.playSound(ModSounds.HORSE_EATING.get(), 1.0F, 1.0F);
+                MoCInventoryUtil.shrinkUnlessCreative(player, stack);
+            }
+            return InteractionResult.SUCCESS;
+        }
         InteractionResult result = InteractionResult.PASS;
         if (!this.isTame()) {
             result = this.interactAsStranger(player, stack);
@@ -588,14 +597,6 @@ public class MoCTurtleEntity extends TamableAnimal implements CarriedPet, Growth
         if (stack.is(ModItems.PET_AMULET.get())) {
             if (!this.level().isClientSide) {
                 this.captureIntoAmulet(player, hand);
-            }
-            return InteractionResult.SUCCESS;
-        }
-        if (isTurtleFood(stack) && this.getHealth() < this.getMaxHealth()) {
-            if (!this.level().isClientSide) {
-                this.heal(this.getMaxHealth());
-                this.playSound(ModSounds.HORSE_EATING.get(), 1.0F, 1.0F);
-                MoCInventoryUtil.shrinkUnlessCreative(player, stack);
             }
             return InteractionResult.SUCCESS;
         }

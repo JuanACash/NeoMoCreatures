@@ -23,6 +23,7 @@ import com.example.neomocreatures.init.ModTags;
 import com.example.neomocreatures.network.OpenPlayerInventoryPayload;
 import com.example.neomocreatures.util.MoCInventoryUtil;
 import com.example.neomocreatures.util.MoCLootUtil;
+import com.example.neomocreatures.util.MountChestContainer;
 import com.example.neomocreatures.util.MountInteractionUtil;
 import com.example.neomocreatures.util.NamingHelper;
 import com.example.neomocreatures.util.PetInteractionUtil;
@@ -172,7 +173,7 @@ public class MoCOstrichEntity extends TamableAnimal implements GrowthScaled, Egg
     private static final EntityDataAccessor<Integer> DATA_UNIHORNED_CHARGE_TICKS =
             SynchedEntityData.defineId(MoCOstrichEntity.class, EntityDataSerializers.INT);
 
-    private final SimpleContainer chestInventory = new SimpleContainer(CHEST_SLOTS);
+    private final SimpleContainer chestInventory = new MountChestContainer(this, CHEST_SLOTS);
     @Nullable
     private ResourceLocation saddleItemId;
 
@@ -797,7 +798,7 @@ public class MoCOstrichEntity extends TamableAnimal implements GrowthScaled, Egg
 
     /** Healing food for a tamed ostrich, and melon seeds to make a wild female lay an egg. */
     private InteractionResult tryFeedingInteractions(Player player, ItemStack stack) {
-        if (this.isTame() && this.isOwnedBy(player) && isHealingFood(stack) && this.getHealth() < this.getMaxHealth()) {
+        if (this.isTame() && isHealingFood(stack) && this.getHealth() < this.getMaxHealth()) {
             startTalking();
             if (!this.level().isClientSide) {
                 this.playSound(ModSounds.HORSE_EATING.get(), 1.0F, 1.0F);
@@ -1163,7 +1164,7 @@ public class MoCOstrichEntity extends TamableAnimal implements GrowthScaled, Egg
     }
 
     private void openChestMenu(Player player) {
-        if (player instanceof ServerPlayer serverPlayer) {
+        if (player instanceof ServerPlayer serverPlayer && this.chestInventory.stillValid(player)) {
             Component title = this.hasCustomName()
                     ? this.getDisplayName().copy().append(" Storage")
                     : Component.literal("Ostrich Storage");

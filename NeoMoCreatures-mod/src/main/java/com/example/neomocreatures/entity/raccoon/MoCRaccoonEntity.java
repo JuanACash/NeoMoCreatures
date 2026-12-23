@@ -196,7 +196,7 @@ public class MoCRaccoonEntity extends TamableAnimal implements GrowthScaled, Sto
             return InteractionResult.SUCCESS;
         }
 
-        if (this.isTame() && this.isOwnedBy(player) && isTamingItem(stack) && this.getHealth() < this.getMaxHealth()) {
+        if (this.isTame() && isTamingItem(stack) && this.getHealth() < this.getMaxHealth()) {
             if (!this.level().isClientSide) {
                 this.heal(this.getMaxHealth());
                 this.playSound(ModSounds.HORSE_EATING.get(), 1.0F, 1.0F);

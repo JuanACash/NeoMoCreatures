@@ -3,6 +3,7 @@ package com.example.neomocreatures.entity.chimpanzee;
 import java.util.function.Consumer;
 
 import com.example.neomocreatures.util.MoCInventoryUtil;
+import com.example.neomocreatures.util.MountChestContainer;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -12,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
@@ -32,7 +34,11 @@ public final class ChimpanzeeChestStorage {
     private static final String TAG_COUNT = "ChimpanzeeChestCount";
     private static final String TAG_ITEMS = "ChimpanzeeChestItems";
 
-    private final SimpleContainer inventory = new SimpleContainer(MAX_CHESTS * SLOTS_PER_CHEST);
+    private final SimpleContainer inventory;
+
+    public ChimpanzeeChestStorage(LivingEntity carrier) {
+        this.inventory = new MountChestContainer(carrier, MAX_CHESTS * SLOTS_PER_CHEST);
+    }
 
     /** Opens the single or double chest menu for the given number of equipped chests. */
     public void openMenu(ServerPlayer player, int chestCount, Component title) {

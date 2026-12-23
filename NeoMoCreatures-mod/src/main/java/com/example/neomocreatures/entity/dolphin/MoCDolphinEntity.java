@@ -398,8 +398,21 @@ public class MoCDolphinEntity extends TamableAnimal implements GrowthScaled, Sto
             result = this.interactAsStranger(player, stack);
         } else if (this.isOwnedBy(player)) {
             result = this.interactAsOwner(player, hand, stack);
+        } else {
+            result = this.feedAsGuest(player, stack);
         }
         return result != InteractionResult.PASS ? result : super.mobInteract(player, hand);
+    }
+
+    /** Other players may only feed a tamed dolphin. */
+    private InteractionResult feedAsGuest(Player player, ItemStack stack) {
+        if (stack.is(ModTags.RAW_FISHES)) {
+            return this.feedRawFish(player, stack);
+        }
+        if (stack.is(ModTags.COOKED_FISHES)) {
+            return this.feedCookedFish(player, stack);
+        }
+        return InteractionResult.PASS;
     }
 
     private InteractionResult interactAsStranger(Player player, ItemStack stack) {

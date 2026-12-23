@@ -27,6 +27,7 @@ import com.example.neomocreatures.network.OpenPlayerInventoryPayload;
 import com.example.neomocreatures.util.MoCExperienceUtil;
 import com.example.neomocreatures.util.MoCInventoryUtil;
 import com.example.neomocreatures.util.MoCLootUtil;
+import com.example.neomocreatures.util.MountChestContainer;
 import com.example.neomocreatures.util.NamingHelper;
 import com.example.neomocreatures.util.PetStorageTags;
 import com.example.neomocreatures.util.PetStorageUtil;
@@ -197,9 +198,8 @@ public class MoCHorseEntity extends AbstractHorse implements StorablePet, Ascend
     private static final int FAIRY_WING_FLAP_ODDS = 150;
     private static final int PASSIVE_REGEN_ODDS = 300;
     private static final int ZEBRA_DANCE_START_ODDS = 50;
-
-
-
+    /** Ticks between jukebox scans while dancing, since each scan reads over 2,000 blocks. */
+    private static final int ZEBRA_JUKEBOX_CHECK_INTERVAL = 20;
 
     private static final int WING_FLAP_PERIOD_TICKS = 21; // must match the model's 0.3F (2π/0.3 ≈ 20.94)
 
@@ -214,7 +214,7 @@ public class MoCHorseEntity extends AbstractHorse implements StorablePet, Ascend
     // menu actually tried to open. Real vanilla donkeys use a custom 15-slot
     // 5x3 layout via their own menu class; 27 is a simplification that
     // works with vanilla's stock ChestMenu with zero extra GUI code.
-    private final SimpleContainer chestInventory = new SimpleContainer(CHEST_SLOTS);
+    private final SimpleContainer chestInventory = new MountChestContainer(this, CHEST_SLOTS);
 
 
     /** Right-click behaviour of the four essences. */
@@ -901,7 +901,7 @@ public class MoCHorseEntity extends AbstractHorse implements StorablePet, Ascend
      * place that defines what the menu actually is.
      */
     private void openChestMenu(Player player) {
-        if (player instanceof ServerPlayer serverPlayer) {
+        if (player instanceof ServerPlayer serverPlayer && this.chestInventory.stillValid(player)) {
             Component title = this.hasCustomName()
                     ? this.getDisplayName().copy().append(" Storage")
                     : Component.literal(this.getSpecies().name() + " Storage");
@@ -1239,6 +1239,11 @@ public class MoCHorseEntity extends AbstractHorse implements StorablePet, Ascend
             return feedResult;
         }
         
+        // Every interaction below changes or takes the horse, so other players are locked out
+        if (isOwnedByAnotherPlayer(player)) {
+            return InteractionResult.PASS;
+        }
+
         InteractionResult equipResult = tryEquipmentInteractions(stack);
         if (equipResult != null) {
             return equipResult;
@@ -1300,6 +1305,13 @@ public class MoCHorseEntity extends AbstractHorse implements StorablePet, Ascend
         }
 
         return super.mobInteract(player, hand);
+    }
+
+    /** Ownerless tamed horses stay open to anyone, so they can be adopted. */
+    private boolean isOwnedByAnotherPlayer(Player player) {
+        return this.isTamed()
+                && this.getOwnerUUID() != null
+                && !this.getOwnerUUID().equals(player.getUUID());
     }
 
     private void growFromSugar(float fraction) {
@@ -1697,7 +1709,7 @@ public class MoCHorseEntity extends AbstractHorse implements StorablePet, Ascend
             }
             if (shuffleCounter > 0) {
                 shuffleCounter++;
-                if (!isNearPlayingShuffleRecord()) {
+                if (shuffleCounter % ZEBRA_JUKEBOX_CHECK_INTERVAL == 0 && !isNearPlayingShuffleRecord()) {
                     shuffleCounter = 0;
                     setDancing(false);
                 }

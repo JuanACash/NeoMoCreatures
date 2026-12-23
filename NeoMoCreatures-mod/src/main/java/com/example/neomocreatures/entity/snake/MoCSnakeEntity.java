@@ -714,7 +714,7 @@ public class MoCSnakeEntity extends TamableAnimal
             return shared;
         }
 
-        if (this.isTame() && this.isOwnedBy(player) && isHealingFood(stack) && this.getHealth() < this.getMaxHealth()) {
+        if (this.isTame() && isHealingFood(stack) && this.getHealth() < this.getMaxHealth()) {
             if (!this.level().isClientSide) {
                 this.playSound(SoundEvents.GENERIC_EAT, 1.0F, 1.0F);
                 this.heal(this.getMaxHealth());

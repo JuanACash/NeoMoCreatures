@@ -295,7 +295,7 @@ public class MoCTurkeyEntity extends TamableAnimal implements GrowthScaled, Stor
             return InteractionResult.SUCCESS;
         }
 
-        if (this.isTame() && this.isOwnedBy(player) && stack.is(Items.PUMPKIN_SEEDS) && this.getHealth() < this.getMaxHealth()) {
+        if (this.isTame() && stack.is(Items.PUMPKIN_SEEDS) && this.getHealth() < this.getMaxHealth()) {
             if (!this.level().isClientSide) {
                 this.heal(this.getMaxHealth());
                 this.playSound(SoundEvents.GENERIC_EAT, 1.0F, 1.0F);

@@ -146,7 +146,7 @@ public class MoCWraithEntity extends Monster {
 
     @Override
     public boolean canBeAffected(MobEffectInstance effect) {
-        return effect.getEffect() != MobEffects.POISON.value() && super.canBeAffected(effect);
+        return !effect.is(MobEffects.POISON) && super.canBeAffected(effect);
     }
 
     /** Original: never takes fall damage — matches its flying ability. */

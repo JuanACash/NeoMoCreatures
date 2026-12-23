@@ -9,6 +9,7 @@ import com.example.neomocreatures.init.ModSounds;
 import com.example.neomocreatures.util.MoCLootUtil;
 
 import net.minecraft.core.Holder;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -71,6 +72,8 @@ public class MoCWildWolfEntity extends Monster {
     private static final double JOCKEY_SEARCH_RADIUS_XZ = 4.0D;
     private static final double JOCKEY_SEARCH_RADIUS_Y = 2.0D;
 
+    private static final String VARIANT_TAG = "Variant";
+
     private static final EntityDataAccessor<Integer> DATA_VARIANT =
             SynchedEntityData.defineId(MoCWildWolfEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_MOUTH_COUNTER =
@@ -131,6 +134,20 @@ public class MoCWildWolfEntity extends Monster {
 
     public void setVariant(WildWolfVariant variant) {
         this.entityData.set(DATA_VARIANT, variant.getId());
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt(VARIANT_TAG, this.getVariant().getId());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains(VARIANT_TAG)) {
+            this.setVariant(WildWolfVariant.byId(tag.getInt(VARIANT_TAG)));
+        }
     }
 
     @Override

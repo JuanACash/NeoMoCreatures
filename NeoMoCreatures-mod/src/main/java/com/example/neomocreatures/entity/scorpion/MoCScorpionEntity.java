@@ -568,6 +568,17 @@ public class MoCScorpionEntity extends TamableAnimal implements GrowthScaled, Eg
             return InteractionResult.SUCCESS;
         }
 
+        // Healing is open to every player
+        if (this.isTame() && isHealingFood(stack) && this.getHealth() < this.getMaxHealth()) {
+            startTalking();
+            if (!this.level().isClientSide) {
+                this.playSound(ModSounds.HORSE_EATING.get(), 1.0F, 1.0F);
+                this.heal(HEAL_AMOUNT);
+                MoCInventoryUtil.shrinkUnlessCreative(player, stack);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
         if (this.isTame() && this.isOwnedBy(player)) {
             // Shared owner interactions: rename with a book and capture with a Pet Amulet.
             InteractionResult shared = PetInteractionUtil.tryOwnerBookOrAmulet(this, player, hand, this::buildAmuletTag);
@@ -596,15 +607,6 @@ public class MoCScorpionEntity extends TamableAnimal implements GrowthScaled, Eg
                     this.spawnAtLocation(new ItemStack(eggItemFor(getVariant())));
                 }
                 useEssence(player, stack);
-                return InteractionResult.SUCCESS;
-            }
-            if (isHealingFood(stack) && this.getHealth() < this.getMaxHealth()) {
-                startTalking();
-                if (!this.level().isClientSide) {
-                    this.playSound(ModSounds.HORSE_EATING.get(), 1.0F, 1.0F);
-                    this.heal(HEAL_AMOUNT);
-                    MoCInventoryUtil.shrinkUnlessCreative(player, stack);
-                }
                 return InteractionResult.SUCCESS;
             }
             InteractionResult saddle = MountInteractionUtil.tryEquipSaddle(this, player, stack);

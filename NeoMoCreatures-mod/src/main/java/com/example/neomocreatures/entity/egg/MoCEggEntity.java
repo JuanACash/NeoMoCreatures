@@ -300,6 +300,8 @@ public class MoCEggEntity extends Mob {
         }
         tag.putBoolean("RequiresLight", this.requiresLight);
         tag.putBoolean("RequiresWater", this.requiresWater);
+        tag.putBoolean("RequirePickupToTame", this.requirePickupToTame);
+        tag.putBoolean("WasPickedUp", this.wasPickedUp);
     }
 
     @Override
@@ -314,6 +316,9 @@ public class MoCEggEntity extends Mob {
         if (tag.contains("RequiresWater")) {
             this.requiresWater = tag.getBoolean("RequiresWater");
         }
+        // Missing keys read as false, which matches the defaults for older eggs
+        this.requirePickupToTame = tag.getBoolean("RequirePickupToTame");
+        this.wasPickedUp = tag.getBoolean("WasPickedUp");
         this.hatchVariant = tag.contains("HatchVariant", Tag.TAG_STRING) ? tag.getString("HatchVariant") : null;
         this.sourceItemId = tag.contains("SourceItem", Tag.TAG_STRING) ? ResourceLocation.parse(tag.getString("SourceItem")) : null;
     }

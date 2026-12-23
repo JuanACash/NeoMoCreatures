@@ -22,6 +22,7 @@ import com.example.neomocreatures.network.OpenPlayerInventoryPayload;
 import com.example.neomocreatures.util.MoCExperienceUtil;
 import com.example.neomocreatures.util.MoCInventoryUtil;
 import com.example.neomocreatures.util.MoCLootUtil;
+import com.example.neomocreatures.util.MountChestContainer;
 import com.example.neomocreatures.util.MountInteractionUtil;
 import com.example.neomocreatures.util.NamingHelper;
 import com.example.neomocreatures.util.PetInteractionUtil;
@@ -136,7 +137,7 @@ public class MoCElephantEntity extends TamableAnimal implements GrowthScaled, Pl
     private static final int EAT_ANIMATION_TICKS = 20;
     // First 2 chests give 18 slots each, the 3rd and 4th (mammoth only) give 9 each —
     // 18+18+9+9 = 54, exactly vanilla's ChestMenu row limit, so all 4 stay fully usable.
-    private final SimpleContainer chestInventory = new SimpleContainer(TOTAL_CHEST_SLOTS);
+    private final SimpleContainer chestInventory = new MountChestContainer(this, TOTAL_CHEST_SLOTS);
 
     private static int slotsForChestIndex(int index) {
         return index < LARGE_CHEST_COUNT ? LARGE_CHEST_SLOTS : SMALL_CHEST_SLOTS;
@@ -621,7 +622,7 @@ public class MoCElephantEntity extends TamableAnimal implements GrowthScaled, Pl
             return InteractionResult.SUCCESS;
         }
 
-        if (this.isTame() && this.isOwnedBy(player) && isHealingFood(stack) && this.getHealth() < this.getMaxHealth()) {
+        if (this.isTame() && isHealingFood(stack) && this.getHealth() < this.getMaxHealth()) {
             if (!this.level().isClientSide) {
                 playEatEffects();
                 this.heal(4.0F);
@@ -649,7 +650,9 @@ public class MoCElephantEntity extends TamableAnimal implements GrowthScaled, Pl
 
     /** Mounts a sitting, harnessed elephant (not while sneaking). */
     private InteractionResult tryRide(Player player) {
-        if (this.isTame() && this.isOwnedBy(player) && hasHarness() && this.isOrderedToSit()
+        boolean boardsAsDriver = this.isOwnedBy(player) && hasHarness() && this.isOrderedToSit();
+        boolean boardsAsGuest = !this.isOwnedBy(player) && hasPlatform() && isOwnerDriving();
+        if (this.isTame() && (boardsAsDriver || boardsAsGuest)
                 && canAddPassenger(player) && !player.isSecondaryUseActive()) {
             if (!this.level().isClientSide) {
                 player.startRiding(this);
@@ -657,6 +660,19 @@ public class MoCElephantEntity extends TamableAnimal implements GrowthScaled, Pl
             return InteractionResult.SUCCESS;
         }
         return null;
+    }
+
+    private boolean isOwnerDriving() {
+        return this.getFirstPassenger() instanceof Player driver && this.isOwnedBy(driver);
+    }
+
+    /** Guests leave with the owner, so they never end up in the driver's seat. */
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        if (!this.level().isClientSide && passenger instanceof Player player && this.isOwnedBy(player)) {
+            this.ejectPassengers();
+        }
     }
 
     /** Chests, garment, howdah and platform, in the order they stack on the harness. */
@@ -831,7 +847,7 @@ public class MoCElephantEntity extends TamableAnimal implements GrowthScaled, Pl
     }
 
     private void openChestMenu(Player player) {
-        if (player instanceof ServerPlayer serverPlayer) {
+        if (player instanceof ServerPlayer serverPlayer && this.chestInventory.stillValid(player)) {
             int rows = totalChestSlots(getChestCount()) / 9;
             var menuType = menuTypeForRows(rows);
             Component title = this.hasCustomName()

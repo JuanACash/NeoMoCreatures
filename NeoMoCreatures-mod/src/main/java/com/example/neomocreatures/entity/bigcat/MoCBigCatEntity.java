@@ -28,6 +28,7 @@ import com.example.neomocreatures.util.MoCExperienceUtil;
 import com.example.neomocreatures.util.MoCInventoryUtil;
 import com.example.neomocreatures.util.MoCLootUtil;
 import com.example.neomocreatures.util.MoCTickUtil;
+import com.example.neomocreatures.util.MountChestContainer;
 import com.example.neomocreatures.util.MountInteractionUtil;
 import com.example.neomocreatures.util.NamingHelper;
 import com.example.neomocreatures.util.PetInteractionUtil;
@@ -182,7 +183,7 @@ public class MoCBigCatEntity extends TamableAnimal implements GrowthScaled, Play
 
     private DefendYoungGoal defendYoungGoal;
 
-    private final SimpleContainer chestInventory = new SimpleContainer(CHEST_SLOTS);
+    private final SimpleContainer chestInventory = new MountChestContainer(this, CHEST_SLOTS);
     @Nullable
     private ResourceLocation saddleItemId;
 
@@ -296,7 +297,7 @@ public class MoCBigCatEntity extends TamableAnimal implements GrowthScaled, Play
             return InteractionResult.SUCCESS;
         }
 
-        if (this.isTame() && this.isOwnedBy(player) && isCarnivoreFood(stack) && this.getHealth() < this.getMaxHealth()) {
+        if (this.isTame() && isCarnivoreFood(stack) && this.getHealth() < this.getMaxHealth()) {
             if (!this.level().isClientSide) {
                 this.playSound(ModSounds.HORSE_EATING.get(), 1.0F, 1.0F);
                 this.heal(this.getMaxHealth());
@@ -305,7 +306,7 @@ public class MoCBigCatEntity extends TamableAnimal implements GrowthScaled, Play
             return InteractionResult.SUCCESS;
         }
 
-        if (this.isTame() && this.isOwnedBy(player) && !this.isBaby() && !isSterile()
+        if (this.isTame() && !this.isBaby() && !isSterile()
                 && !this.isInLove() && isBreedingFood(stack)) {
             if (!this.level().isClientSide) {
                 this.playSound(ModSounds.HORSE_EATING.get(), 1.0F, 1.0F);
@@ -380,7 +381,7 @@ public class MoCBigCatEntity extends TamableAnimal implements GrowthScaled, Play
     }
 
     private void openChestMenu(Player player) {
-        if (player instanceof ServerPlayer serverPlayer) {
+        if (player instanceof ServerPlayer serverPlayer && this.chestInventory.stillValid(player)) {
             Component title = this.hasCustomName()
                     ? this.getDisplayName().copy().append(" Storage")
                     : Component.literal("Big Cat Storage");

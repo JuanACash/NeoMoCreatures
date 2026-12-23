@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "neomocreatures:moc_fly",
+    "neomocreatures:moc_butterfly",
+    "neomocreatures:moc_dragonfly",
+    "neomocreatures:moc_firefly",
+    "neomocreatures:moc_bee",
+    "neomocreatures:moc_ant",
+    "neomocreatures:moc_maggot",
+    "neomocreatures:moc_cricket",
+    "neomocreatures:moc_roach",
+    "neomocreatures:moc_grasshopper",
+    "neomocreatures:moc_scorpion"
+  ]
+}

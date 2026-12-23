@@ -132,7 +132,7 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled, 
     private float clingYaw;
     private float clingYawO;
 
-    private final ChimpanzeeChestStorage chestStorage = new ChimpanzeeChestStorage();
+    private final ChimpanzeeChestStorage chestStorage = new ChimpanzeeChestStorage(this);
 
     private final AgeGrowthScaler growth =
             new AgeGrowthScaler(GROWTH_TICKS, BABY_SCALE / ADULT_SCALE, ADULT_SCALE);
@@ -610,7 +610,7 @@ public class MoCChimpanzeeEntity extends TamableAnimal implements GrowthScaled, 
 
     /** The owner feeds a tamed adult that is ready to breed; it enters love mode. */
     private boolean tryFeedForBreeding(Player player, ItemStack stack) {
-        boolean ready = this.isTame() && this.isOwnedBy(player) && !this.isBaby()
+        boolean ready = this.isTame() && !this.isBaby()
                 && this.getAge() == 0 && this.canFallInLove();
         if (!ready || !stack.is(ModTags.CHIMPANZEE_BREEDING_FOOD)) {
             return false;

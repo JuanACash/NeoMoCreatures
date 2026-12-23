@@ -343,7 +343,7 @@ public class MoCBirdEntity extends TamableAnimal implements CarriedPet, GrowthSc
         }
 
         // Wiki: "Tamed birds can be healed with seeds... by right-clicking it."
-        if (this.isTame() && this.isOwnedBy(player) && isSeed(stack) && this.getHealth() < this.getMaxHealth()) {
+        if (this.isTame() && isSeed(stack) && this.getHealth() < this.getMaxHealth()) {
             if (!this.level().isClientSide) {
                 this.playSound(SoundEvents.PARROT_EAT, 1.0F, 1.0F);
                 this.heal(this.getMaxHealth());

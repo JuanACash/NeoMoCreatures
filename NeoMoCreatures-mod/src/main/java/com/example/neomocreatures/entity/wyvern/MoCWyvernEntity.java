@@ -30,6 +30,7 @@ import com.example.neomocreatures.network.OpenPlayerInventoryPayload;
 import com.example.neomocreatures.util.MoCExperienceUtil;
 import com.example.neomocreatures.util.MoCInventoryUtil;
 import com.example.neomocreatures.util.MoCLootUtil;
+import com.example.neomocreatures.util.MountChestContainer;
 import com.example.neomocreatures.util.MountInteractionUtil;
 import com.example.neomocreatures.util.NamingHelper;
 import com.example.neomocreatures.util.PetInteractionUtil;
@@ -392,7 +393,7 @@ public class MoCWyvernEntity extends TamableAnimal implements EggHatchable, HasC
     }
 
     // 18 slots (2 rows), every tier can carry one, shears can never remove it.
-    private final SimpleContainer chestInventory = new SimpleContainer(CHEST_SLOTS);
+    private final SimpleContainer chestInventory = new MountChestContainer(this, CHEST_SLOTS);
     /** Which exact item to give back when the saddle is removed with shears — vanilla Saddle vs our HORSE_SADDLE. */
     @Nullable
     private ResourceLocation saddleItemId;
@@ -406,7 +407,7 @@ public class MoCWyvernEntity extends TamableAnimal implements EggHatchable, HasC
     }
 
     private void openChestMenu(Player player) {
-        if (player instanceof ServerPlayer serverPlayer) {
+        if (player instanceof ServerPlayer serverPlayer && this.chestInventory.stillValid(player)) {
             Component title = this.hasCustomName()
                     ? this.getDisplayName().copy().append(" Storage")
                     : Component.literal("Wyvern Storage");
@@ -599,6 +600,14 @@ public class MoCWyvernEntity extends TamableAnimal implements EggHatchable, HasC
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
+
+        // Anyone may heal a tamed wyvern; the owner goes through the regular chain below
+        if (this.isTame() && !this.isOwnedBy(player)) {
+            InteractionResult healed = tryHealingFood(player, player.getItemInHand(hand));
+            if (healed != null) {
+                return healed;
+            }
+        }
         // Every interaction below is for the owner of a tamed wyvern only.
         if (this.isTame() && this.isOwnedBy(player)) {
             ItemStack stack = player.getItemInHand(hand);

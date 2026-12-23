@@ -434,7 +434,7 @@ public class MoCBunnyEntity extends TamableAnimal implements CarriedPet, GrowthS
         }
 
         // Wiki: "healed by feeding them carrots".
-        if (this.isTame() && this.isOwnedBy(player) && stack.is(Items.CARROT) && this.getHealth() < this.getMaxHealth()) {
+        if (this.isTame() && stack.is(Items.CARROT) && this.getHealth() < this.getMaxHealth()) {
             if (!this.level().isClientSide) {
                 this.playSound(ModSounds.HORSE_EATING.get(), 1.0F, 1.0F);
                 this.heal(this.getMaxHealth());
@@ -448,7 +448,7 @@ public class MoCBunnyEntity extends TamableAnimal implements CarriedPet, GrowthS
         // AND marks it ready to breed in the same feed (not either/or), so
         // it always ends up at full health right away instead of needing a
         // second feed before love mode can trigger.
-        if (this.isTame() && this.isOwnedBy(player) && stack.is(Items.GOLDEN_CARROT)) {
+        if (this.isTame() && stack.is(Items.GOLDEN_CARROT)) {
             if (!this.level().isClientSide) {
                 this.playSound(ModSounds.HORSE_EATING.get(), 1.0F, 1.0F);
                 if (this.getHealth() < this.getMaxHealth()) {

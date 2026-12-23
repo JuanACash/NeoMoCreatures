@@ -770,7 +770,7 @@ public class MoCKittyEntity extends TamableAnimal implements CarriedPet, GrowthS
             return InteractionResult.SUCCESS;
         }
 
-        if (this.isTame() && this.isOwnedBy(player) && isHealFood(stack) && this.getHealth() < this.getMaxHealth()) {
+        if (this.isTame() && isHealFood(stack) && this.getHealth() < this.getMaxHealth()) {
             if (!this.level().isClientSide) {
                 this.playSound(ModSounds.KITTY_EATING.get(), 1.0F, 1.0F);
                 this.heal(this.getMaxHealth());

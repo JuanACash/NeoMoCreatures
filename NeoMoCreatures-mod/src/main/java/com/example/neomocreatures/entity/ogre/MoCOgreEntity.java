@@ -8,6 +8,7 @@ import com.example.neomocreatures.init.ModTags;
 import com.example.neomocreatures.util.MoCExperienceUtil;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -62,6 +63,8 @@ public abstract class MoCOgreEntity extends Monster {
     /** Client-side only, matching the original: which of the two heads (2 or 3) is currently
      *  tracking the player, re-rolled every so often. Only meaningful for two-headed ogres. */
     private int movingHead;
+
+    private static final String OGRE_TYPE_TAG = "OgreType";
 
     private static final EntityDataAccessor<Integer> DATA_OGRE_TYPE =
             SynchedEntityData.defineId(MoCOgreEntity.class, EntityDataSerializers.INT);
@@ -121,6 +124,19 @@ public abstract class MoCOgreEntity extends Monster {
         if (this.getOgreType() == 0) {
             this.entityData.set(DATA_OGRE_TYPE, this.random.nextInt(2) + 1);
         }
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt(OGRE_TYPE_TAG, this.getOgreType());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.entityData.set(DATA_OGRE_TYPE, tag.getInt(OGRE_TYPE_TAG));
+        this.selectType();
     }
 
     @Nullable

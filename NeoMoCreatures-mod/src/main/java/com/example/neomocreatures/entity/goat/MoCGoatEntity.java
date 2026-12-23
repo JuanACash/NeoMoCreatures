@@ -361,7 +361,7 @@ public class MoCGoatEntity extends TamableAnimal implements GrowthScaled, Storab
         }
 
         // Wiki: "To heal a hurt goat, feed it with any edible item" — tamed only.
-        if (this.isTame() && this.isOwnedBy(player) && isEdible(stack) && this.getHealth() < this.getMaxHealth()) {
+        if (this.isTame() && isEdible(stack) && this.getHealth() < this.getMaxHealth()) {
             if (!this.level().isClientSide) {
                 this.setHealth(this.getMaxHealth());
                 this.playSound(ModSounds.GOAT_EATING.get(), 1.0F, 1.0F);
