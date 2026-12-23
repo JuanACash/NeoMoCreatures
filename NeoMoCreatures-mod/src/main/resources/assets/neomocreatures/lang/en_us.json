@@ -190,6 +190,7 @@
   "neomocreatures.configuration.sound.moc_mini_golem": "Mini Golem Volume",
   "neomocreatures.configuration.sound.moc_big_golem": "Big Golem Volume",
   "neomocreatures.configuration.sound.moc_chimpanzee": "Chimpanzee Volume",
+  "neomocreatures.configuration.sound.moc_gorilla": "Gorilla Volume",
   "neomocreatures.configuration.sound.moc_medusa": "Medusa Volume",
   "neomocreatures.configuration.sound.moc_minotaur": "Minotaur Volume",
   "neomocreatures.configuration.sound.moc_green_ogre_prince": "Green Ogre Prince Volume",
@@ -401,6 +402,7 @@
   "item.neomocreatures.minigolem_spawn_egg": "Mini Golem Spawn Egg",
   "item.neomocreatures.biggolem_spawn_egg": "Big Golem Spawn Egg",
   "item.neomocreatures.medusa_spawn_egg": "Medusa Spawn Egg",
+  "item.neomocreatures.gorilla_spawn_egg": "Gorilla Spawn Egg",
 
   "biome.neomocreatures.ogrelair": "Ogre Lair",
   "biome.neomocreatures.ogrelairswamp": "Ogre Lair Swamp",
@@ -662,6 +664,7 @@
   "entity.neomocreatures.moc_cave_ogre_prince": "Cave Ogre Prince",
   "entity.neomocreatures.moc_ogre_dynamite": "Ogre Dynamite",
   "entity.neomocreatures.moc_werewolf": "Werewolf",
+  "entity.neomocreatures.moc_gorilla": "Gorilla",
   "entity.neomocreatures.moc_wild_wolf": "Wild Wolf",
   "entity.neomocreatures.moc_minotaur": "Minotaur",
   "entity.neomocreatures.moc_boar": "Boar",

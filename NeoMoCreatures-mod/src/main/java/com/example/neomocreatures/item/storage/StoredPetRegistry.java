@@ -11,6 +11,7 @@ import com.example.neomocreatures.entity.chimpanzee.MoCChimpanzeeEntity;
 import com.example.neomocreatures.entity.crab.MoCCrabEntity;
 import com.example.neomocreatures.entity.dolphin.MoCDolphinEntity;
 import com.example.neomocreatures.entity.fishy.MoCFishyEntity;
+import com.example.neomocreatures.entity.gorilla.MoCGorillaEntity;
 import com.example.neomocreatures.entity.jellyfish.MoCJellyfishEntity;
 import com.example.neomocreatures.entity.mantaray.MoCMantaRayEntity;
 import com.example.neomocreatures.entity.mediumfish.MoCMediumFishEntity;
@@ -60,7 +61,8 @@ public final class StoredPetRegistry {
             StoredPetType.of("Bunny", ModEntities.MOC_BUNNY),
             StoredPetType.of("Bird", ModEntities.MOC_BIRD),
             StoredPetType.of(MoCTurtleEntity.AMULET_KEY, ModEntities.MOC_TURTLE),
-            StoredPetType.of(MoCChimpanzeeEntity.AMULET_KEY, ModEntities.MOC_CHIMPANZEE)
+            StoredPetType.of(MoCChimpanzeeEntity.AMULET_KEY, ModEntities.MOC_CHIMPANZEE),
+            StoredPetType.of(MoCGorillaEntity.AMULET_KEY, ModEntities.MOC_GORILLA)
     );
 
     /** Aquatic (and semi-aquatic) pets stored in a Fish Net. */

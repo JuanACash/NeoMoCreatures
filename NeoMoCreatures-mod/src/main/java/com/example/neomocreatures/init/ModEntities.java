@@ -27,6 +27,7 @@ import com.example.neomocreatures.entity.fox.MoCFoxEntity;
 import com.example.neomocreatures.entity.goat.MoCGoatEntity;
 import com.example.neomocreatures.entity.golem.MoCBigGolemEntity;
 import com.example.neomocreatures.entity.golem.MoCMiniGolemEntity;
+import com.example.neomocreatures.entity.gorilla.MoCGorillaEntity;
 import com.example.neomocreatures.entity.grasshopper.MoCGrasshopperEntity;
 import com.example.neomocreatures.entity.horse.MoCHorseEntity;
 import com.example.neomocreatures.entity.jellyfish.MoCJellyfishEntity;
@@ -245,6 +246,13 @@ public class ModEntities {
                 .sized(1.4F, 0.5F)
                 .clientTrackingRange(8)
                 .build("moc_snake"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<MoCGorillaEntity>> MOC_GORILLA =
+        ENTITY_TYPES.register("moc_gorilla", () -> EntityType.Builder
+                .of(MoCGorillaEntity::new, MobCategory.CREATURE)
+                .sized(1.4F, 1.7F)
+                .clientTrackingRange(10)
+                .build("moc_gorilla"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<MoCBunnyEntity>> MOC_BUNNY =
         ENTITY_TYPES.register("moc_bunny", () -> EntityType.Builder

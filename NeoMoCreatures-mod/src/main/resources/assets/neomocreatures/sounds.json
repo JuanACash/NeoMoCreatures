@@ -78,6 +78,28 @@
       "neomocreatures:moc_chimpanzee/chimpanzee_death"
     ]
   },
+  "moc_gorilla.ambient": {
+    "sounds": [
+      "neomocreatures:moc_gorilla/gorilla_idle1",
+      "neomocreatures:moc_gorilla/gorilla_idle2",
+      "neomocreatures:moc_gorilla/gorilla_idle3"
+    ]
+  },
+  "moc_gorilla.hurt": {
+    "sounds": [
+      "neomocreatures:moc_gorilla/gorilla_hurt"
+    ]
+  },
+  "moc_gorilla.death": {
+    "sounds": [
+      "neomocreatures:moc_gorilla/gorilla_dying"
+    ]
+  },
+  "moc_gorilla.roar": {
+    "sounds": [
+      "neomocreatures:moc_gorilla/gorilla_roar"
+    ]
+  },
   "moc_big_cat.ambient": {
     "sounds": [
       "neomocreatures:moc_big_cat/lion_grunt1",
