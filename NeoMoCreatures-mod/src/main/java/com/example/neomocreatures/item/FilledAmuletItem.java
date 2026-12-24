@@ -1,14 +1,14 @@
 package com.example.neomocreatures.item;
 
-import com.example.neomocreatures.init.ModParticles;
-import com.example.neomocreatures.init.ModSounds;
-import com.example.neomocreatures.item.storage.StoredPetRegistry;
-import com.example.neomocreatures.item.storage.StoredPetType;
-
 import java.util.List;
 import java.util.Optional;
 
 import javax.annotation.Nullable;
+
+import com.example.neomocreatures.init.ModParticles;
+import com.example.neomocreatures.init.ModSounds;
+import com.example.neomocreatures.item.storage.StoredPetRegistry;
+import com.example.neomocreatures.item.storage.StoredPetType;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -80,7 +80,9 @@ public class FilledAmuletItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
 
-        BlockPos pos = player.blockPosition().relative(player.getDirection());
+        // Round feet height up on partial blocks (dirt path, farmland, slabs) so the pet doesn't spawn inside them.
+        BlockPos pos = BlockPos.containing(player.getX(), player.getY() + 0.5D, player.getZ())
+                .relative(player.getDirection());
         Optional<StoredPetType> petType = StoredPetRegistry.find(StoredPetRegistry.AMULET, tag);
         Entity spawned = petType.isPresent()
                 ? StoredPetRegistry.spawn(level, petType.get(), tag, pos)

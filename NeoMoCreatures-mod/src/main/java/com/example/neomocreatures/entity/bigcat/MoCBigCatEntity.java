@@ -491,6 +491,24 @@ public class MoCBigCatEntity extends TamableAnimal implements GrowthScaled, Play
         return BigCatVariant.byId(this.entityData.get(DATA_VARIANT));
     }
 
+    /** All big cats share one entity type, so the egg must be resolved from the variant. */
+    @Override
+    public ItemStack getPickResult() {
+        Item egg = switch (getVariant()) {
+            case LION_FEMALE, LION_MALE, WHITE_LION, WHITE_LION_FEMALE -> ModItems.LION_SPAWN_EGG.get();
+            case TIGER, WHITE_TIGER -> ModItems.TIGER_SPAWN_EGG.get();
+            case LEOPARD, SNOW_LEOPARD -> ModItems.LEOPARD_SPAWN_EGG.get();
+            case PANTHER -> ModItems.PANTHER_SPAWN_EGG.get();
+            case LIGER -> ModItems.LIGER_SPAWN_EGG.get();
+            case LIARD -> ModItems.LIARD_SPAWN_EGG.get();
+            case LEOGER -> ModItems.LEOGER_SPAWN_EGG.get();
+            case LITHER -> ModItems.LITHER_SPAWN_EGG.get();
+            case PANTHARD -> ModItems.PANTHARD_SPAWN_EGG.get();
+            case PANTHGER -> ModItems.PANTHGER_SPAWN_EGG.get();
+        };
+        return new ItemStack(egg);
+    }
+
     public boolean hasEaten() {
         return this.entityData.get(DATA_HAS_EATEN);
     }

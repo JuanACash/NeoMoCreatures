@@ -163,6 +163,10 @@ public class MoCHorseEntity extends AbstractHorse implements StorablePet, Ascend
 
     private int fallImmuneTicks = 0;
 
+    /** Individual quality of this horse, from 0 (base stats) to 1 (top of its range). */
+    private double speedRoll = this.random.nextDouble();
+    private double jumpRoll = this.random.nextDouble();
+
     private static final int UNSET = -1;
 
     private static final float SUGAR_LUMP_GROWTH_FRACTION = 0.10F;
@@ -315,14 +319,29 @@ public class MoCHorseEntity extends AbstractHorse implements StorablePet, Ascend
         AttributeInstance healthAttr = this.getAttribute(Attributes.MAX_HEALTH);
         if (healthAttr != null) healthAttr.setBaseValue(stats.maxHealth());
         AttributeInstance speedAttr = this.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (speedAttr != null) speedAttr.setBaseValue(stats.movementSpeed());
+        if (speedAttr != null) speedAttr.setBaseValue(stats.speedAt(this.speedRoll));
         AttributeInstance jumpAttr = this.getAttribute(Attributes.JUMP_STRENGTH);
-        if (jumpAttr != null) jumpAttr.setBaseValue(stats.jumpStrength());
+        if (jumpAttr != null) jumpAttr.setBaseValue(stats.jumpAt(this.jumpRoll));
 
         // Never heals for free (loading/transforming shouldn't raise current
         // health) — it only prevents it from exceeding the new max.
         if (this.getHealth() > this.getMaxHealth()) {
             this.setHealth(this.getMaxHealth());
+        }
+    }
+
+    private void writeStatRolls(CompoundTag tag) {
+        tag.putDouble("MoCSpeedRoll", this.speedRoll);
+        tag.putDouble("MoCJumpRoll", this.jumpRoll);
+    }
+
+    /** Must run before species and coat are restored, since they apply the attributes. */
+    private void readStatRolls(CompoundTag tag) {
+        if (tag.contains("MoCSpeedRoll")) {
+            this.speedRoll = tag.getDouble("MoCSpeedRoll");
+        }
+        if (tag.contains("MoCJumpRoll")) {
+            this.jumpRoll = tag.getDouble("MoCJumpRoll");
         }
     }
 
@@ -378,6 +397,7 @@ public class MoCHorseEntity extends AbstractHorse implements StorablePet, Ascend
         tag.putInt("MoCUndeadStage", getUndeadStage());
         tag.putBoolean("MoCUndeadLocked", isUndeadLocked());
         tag.putInt("MoCUndeadDecayTicks", this.undeadDecayTicks);
+        writeStatRolls(tag);
         if (hasChest()) {
             ListTag items = new ListTag();
             for (int slot = 0; slot < chestInventory.getContainerSize(); slot++) {
@@ -395,6 +415,7 @@ public class MoCHorseEntity extends AbstractHorse implements StorablePet, Ascend
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        readStatRolls(tag);
 
         // Vanilla only restores the saddle slot if the item is literally
         // minecraft:saddle (AbstractHorse#readAdditionalSaveData lo revisa
@@ -557,6 +578,7 @@ public class MoCHorseEntity extends AbstractHorse implements StorablePet, Ascend
         tag.putDouble("MaxHealth", this.getAttributeValue(Attributes.MAX_HEALTH));
         tag.putDouble("MovementSpeed", this.getAttributeValue(Attributes.MOVEMENT_SPEED));
         tag.putDouble("JumpStrength", this.getAttributeValue(Attributes.JUMP_STRENGTH));
+        writeStatRolls(tag);
         if (getSpecies() == Species.FAIRY_HORSE) {
             tag.putString("FairyColor", getFairyColor().name());
         }
@@ -2110,6 +2132,7 @@ public class MoCHorseEntity extends AbstractHorse implements StorablePet, Ascend
     /** Restores the data saved by {@link #buildAmuletTag} when a Pet Amulet releases this pet. */
     @Override
     public void restoreFromStorage(CompoundTag tag) {
+        readStatRolls(tag);
         this.setSpecies(Species.valueOf(tag.getString("Species")));
         this.setTamed(true);
         if (tag.hasUUID("OwnerUUID")) {

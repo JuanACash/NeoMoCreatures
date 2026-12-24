@@ -90,6 +90,10 @@ public enum BearVariant {
         return BLACK;
     }
 
+    /** Group members keep the group's variant, except inside panda biomes, which only host pandas. */
+    public static BearVariant forMember(Holder<Biome> biome, BearVariant groupVariant) {
+        return biome.is(ModTags.BEAR_PANDA_BIOMES) ? PANDA : groupVariant;
+    }
 
     /** Which variant a whole group will be, decided once per group by biome — never mixed within a group. */
     public static BearVariant forBiome(Holder<Biome> biome, RandomSource random) {

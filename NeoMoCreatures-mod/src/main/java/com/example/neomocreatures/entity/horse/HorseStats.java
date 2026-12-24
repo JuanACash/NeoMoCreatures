@@ -3,6 +3,8 @@ package com.example.neomocreatures.entity.horse;
 import com.example.neomocreatures.breeding.MoCHorseGenetics.Coat;
 import com.example.neomocreatures.breeding.MoCHorseGenetics.Species;
 
+import net.minecraft.util.Mth;
+
 /**
  * Base attributes of a horse by species and coat tier (health, speed, jump).
  * Undead/Skeleton stages keep their species, so they inherit their counterpart's stats.
@@ -11,7 +13,23 @@ import com.example.neomocreatures.breeding.MoCHorseGenetics.Species;
  * blocks/tick², drag 0.98) to reach the exact height in blocks, since jump_strength
  * is not linear with height.</p>
  */
-public record HorseStats(double maxHealth, double movementSpeed, double jumpStrength) {
+public record HorseStats(double maxHealth, double movementSpeed, double jumpStrength,
+                         double topMovementSpeed, double topJumpStrength) {
+
+    /** Stats without variation. */
+    public HorseStats(double maxHealth, double movementSpeed, double jumpStrength) {
+        this(maxHealth, movementSpeed, jumpStrength, movementSpeed, jumpStrength);
+    }
+
+    /** Speed for a roll between 0 (base) and 1 (top). */
+    public double speedAt(double roll) {
+        return Mth.lerp(roll, this.movementSpeed, this.topMovementSpeed);
+    }
+
+    /** Jump strength for a roll between 0 (base) and 1 (top). */
+    public double jumpAt(double roll) {
+        return Mth.lerp(roll, this.jumpStrength, this.topJumpStrength);
+    }
 
     private static final double JUMP_1_5_BLOCKS = 0.4965D;
     private static final double JUMP_2_BLOCKS = 0.5750D;
@@ -25,12 +43,15 @@ public record HorseStats(double maxHealth, double movementSpeed, double jumpStre
 
     private static final HorseStats DEFAULT = new HorseStats(18D, 0.2101D, JUMP_2_BLOCKS);
 
+    private static final HorseStats TIER_1 = new HorseStats(18D, 0.2101D, JUMP_2_BLOCKS, 0.2316D, 0.6593D);
+    private static final HorseStats TIER_2 = new HorseStats(18D, 0.2101D, JUMP_2_BLOCKS, 0.2363D, 0.6935D);
+
     public static HorseStats of(Species species, Coat coat) {
         return switch (species) {
-            case DONKEY -> new HorseStats(16D, 0.175D, JUMP_1_5_BLOCKS);
-            case MULE, ZONKY -> new HorseStats(18D, 0.1901D, JUMP_1_5_BLOCKS);
-            case ZEBRA -> new HorseStats(18D, 0.2101D, JUMP_2_BLOCKS);
-            case ZORSE -> new HorseStats(24D, 0.2594D, JUMP_4_BLOCKS);
+            case DONKEY -> new HorseStats(16D, 0.175D, JUMP_1_5_BLOCKS, 0.1832D, 0.5297D);
+            case MULE, ZONKY -> new HorseStats(18D, 0.1901D, JUMP_1_5_BLOCKS, 0.2101D, 0.5297D);
+            case ZEBRA -> new HorseStats(18D, 0.2101D, JUMP_2_BLOCKS, 0.2363D, 0.6593D);
+            case ZORSE -> new HorseStats(24D, 0.2594D, JUMP_4_BLOCKS, 0.2942D, 0.8469D);
             case BATHORSE, NIGHTMARE -> new HorseStats(26D, 0.3104D, JUMP_4_5_BLOCKS);
             case UNICORN -> new HorseStats(28D, 0.4D, JUMP_5_5_BLOCKS);
             case PEGASUS -> new HorseStats(28D, 0.37D, JUMP_4_5_BLOCKS);
@@ -38,9 +59,10 @@ public record HorseStats(double maxHealth, double movementSpeed, double jumpStre
             case FAIRY_HORSE -> new HorseStats(30D, 0.4D, JUMP_4_5_BLOCKS);
             case GHOST, GHOST_WINGED, HORSE_BUG -> new HorseStats(26D, 0.3104D, JUMP_4_5_BLOCKS);
             case HORSE -> switch (coatTier(coat)) {
-                case 3 -> new HorseStats(20D, 0.2432D, JUMP_3_BLOCKS);
-                case 4 -> new HorseStats(24D, 0.2594D, JUMP_4_BLOCKS);
-                default -> DEFAULT; // tiers 1 and 2
+                case 2 -> TIER_2;
+                case 3 -> new HorseStats(20D, 0.2432D, JUMP_3_BLOCKS, 0.2560D, 0.7923D);
+                case 4 -> new HorseStats(24D, 0.2594D, JUMP_4_BLOCKS, 0.2919D, 0.8469D);
+                default -> TIER_1;
             };
             default -> DEFAULT;
         };

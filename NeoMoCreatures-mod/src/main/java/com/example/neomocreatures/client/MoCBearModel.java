@@ -1,5 +1,8 @@
 package com.example.neomocreatures.client;
 
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
 import com.example.neomocreatures.entity.bear.MoCBearEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -16,6 +19,9 @@ import net.minecraft.util.Mth;
 public class MoCBearModel extends HierarchicalModel<MoCBearEntity> {
 
     private static final int ATTACK_TICKS_MAX = 8;
+    private static final float ARM_RAISE = 2.9F;   // Arms almost vertical, in radians
+    private static final float RAISE_END = 0.3F;   // Animation progress when the arms reach the top
+    private static final float LOWER_START = 0.7F; // Animation progress when the arms start going down
 
     private final ModelPart root;
 
@@ -328,12 +334,14 @@ public class MoCBearModel extends HierarchicalModel<MoCBearEntity> {
             mouth.visible = !openMouth;
             mouthOpen.visible = openMouth;
 
-            head.xRot = 0.1502636F + xAngle - attackLunge; head.yRot = yAngle;
-            snout.xRot = 0.1502636F + xAngle; snout.yRot = yAngle;
-            mouth.xRot = -0.0068161F + xAngle; mouth.yRot = yAngle;
-            mouthOpen.xRot = 0.534236F + xAngle; mouthOpen.yRot = yAngle;
-            lEar.xRot = 0.1502636F + xAngle; lEar.yRot = -0.3490659F + yAngle;
-            rEar.xRot = 0.1502636F + xAngle; rEar.yRot = 0.3490659F + yAngle;
+            // Every head piece shares the same pivot, so they must all receive the lunge.
+            float headAngle = xAngle - attackLunge;
+            head.xRot = 0.1502636F + headAngle; head.yRot = yAngle;
+            snout.xRot = 0.1502636F + headAngle; snout.yRot = yAngle;
+            mouth.xRot = -0.0068161F + headAngle; mouth.yRot = yAngle;
+            mouthOpen.xRot = 0.534236F + headAngle; mouthOpen.yRot = yAngle;
+            lEar.xRot = 0.1502636F + headAngle; lEar.yRot = -0.3490659F + yAngle;
+            rEar.xRot = 0.1502636F + headAngle; rEar.yRot = 0.3490659F + yAngle;
 
             legFL1.xRot = 0.2617994F + lLegRotX; legFL2.xRot = lLegRotX; legFL3.xRot = lLegRotX;
             legRR1.xRot = -0.1745329F + lLegRotX; legRR2.xRot = lLegRotX; legRR3.xRot = lLegRotX;
@@ -358,16 +366,14 @@ public class MoCBearModel extends HierarchicalModel<MoCBearEntity> {
             bMouth.visible = !openMouth;
             bMouthOpen.visible = openMouth;
 
-            bHead.xRot = -0.0242694F - xAngle - attackLunge; bHead.yRot = yAngle;
+            bHead.xRot = -0.0242694F - xAngle; bHead.yRot = yAngle;
             bSnout.xRot = -0.0242694F - xAngle; bSnout.yRot = yAngle;
             bMouth.xRot = -0.08726F - xAngle; bMouth.yRot = yAngle;
             bMouthOpen.xRot = 0.5235988F - xAngle; bMouthOpen.yRot = yAngle;
             bLEar.xRot = -0.0242694F - xAngle; bLEar.yRot = -0.3490659F + yAngle;
             bREar.xRot = -0.0242694F - xAngle; bREar.yRot = 0.3490659F + yAngle;
 
-            float breathing = Mth.cos(ageInTicks * 0.09F) * 0.05F + 0.05F;
-            bLegFR1.zRot = 0.2617994F + breathing; bLegFR2.zRot = breathing; bLegFR3.zRot = breathing;
-            bLegFL1.zRot = -0.2617994F - breathing; bLegFL2.zRot = -breathing; bLegFL3.zRot = -breathing;
+            animateStandingArms(entity, ageInTicks);
             bLegRR1.xRot = -0.1745329F + lLegRotX; bLegRR2.xRot = lLegRotX; bLegRR3.xRot = lLegRotX;
             bLegRL1.xRot = -0.5235988F + rLegRotX; bLegRL2.xRot = rLegRotX; bLegRL3.xRot = rLegRotX;
             bTail.zRot = lLegRotX * 0.2F;
@@ -396,6 +402,48 @@ public class MoCBearModel extends HierarchicalModel<MoCBearEntity> {
         if (state == MoCBearEntity.SITTING_STATE && entity.hasChest()) {
         bagSitted.visible = true;
         }
+    }
+
+    /** Standing arms: idle breathing, and both arms go up and down together when attacking. */
+    private void animateStandingArms(MoCBearEntity entity, float ageInTicks) {
+        float breathing = Mth.cos(ageInTicks * 0.09F) * 0.05F + 0.05F;
+        float lift = armLift(attackProgress(entity, ageInTicks));
+
+        for (ModelPart part : new ModelPart[]{bLegFR1, bLegFR2, bLegFR3}) {
+            poseArm(part, breathing, lift);
+        }
+        for (ModelPart part : new ModelPart[]{bLegFL1, bLegFL2, bLegFL3}) {
+            poseArm(part, -breathing, lift);
+        }
+    }
+
+    /** Attack progress from 0 to 1, smoothed between ticks. */
+    private static float attackProgress(MoCBearEntity entity, float ageInTicks) {
+        if (entity.getAttackTicks() <= 0) {
+            return 0F;
+        }
+        float partialTick = ageInTicks - entity.tickCount;
+        float duration = MoCBearEntity.STANDING_ATTACK_TICKS;
+        return Mth.clamp((duration - entity.getAttackTicks() + partialTick) / duration, 0F, 1F);
+    }
+
+    /** Raise, hold, then lower, with soft starts and stops. */
+    private static float armLift(float progress) {
+        float raising = progress / RAISE_END;
+        float lowering = (1F - progress) / (1F - LOWER_START);
+        float linear = Mth.clamp(Math.min(raising, lowering), 0F, 1F);
+        return linear * linear * (3F - 2F * linear);
+    }
+
+    /** Rotates one arm segment around the shared shoulder pivot, so the whole arm moves as one piece. */
+    private static void poseArm(ModelPart part, float breathing, float lift) {
+        PartPose rest = part.getInitialPose();
+        Vector3f angles = new Quaternionf()
+                .rotationX(-ARM_RAISE * lift)
+                .rotateZ(rest.zRot + breathing)
+                .rotateX(rest.xRot)
+                .getEulerAnglesZYX(new Vector3f());
+        part.setRotation(angles.x, angles.y, angles.z);
     }
 
     @Override

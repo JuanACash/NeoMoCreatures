@@ -107,6 +107,8 @@ public class MoCBearEntity extends TamableAnimal implements GrowthScaled, HasCus
        
     private static final int MOUTH_TICKS_MAX = 20;
     private static final int ATTACK_TICKS_MAX = 8;
+    public static final int STANDING_ATTACK_TICKS = 16; // Long enough to raise, hold and lower the arms
+    private static final int SWIPE_REAR_UP_ODDS = 3; // 1 in 3 hits on all fours makes the bear stand up
     public static final int FOURS_STATE = 0;
     public static final int STANDING_STATE = 1;
     public static final int SITTING_STATE = 2;
@@ -177,8 +179,21 @@ public class MoCBearEntity extends TamableAnimal implements GrowthScaled, HasCus
                 .add(Attributes.JUMP_STRENGTH, 0.5D);
     }
 
+
     public BearVariant getVariant() {
         return BearVariant.byId(this.entityData.get(DATA_VARIANT));
+    }
+
+    /** All bears share one entity type, so the egg must be resolved from the variant. */
+    @Override
+    public ItemStack getPickResult() {
+        Item egg = switch (getVariant()) {
+            case BLACK -> ModItems.BLACK_BEAR_SPAWN_EGG.get();
+            case GRIZZLY -> ModItems.GRIZZLY_BEAR_SPAWN_EGG.get();
+            case POLAR -> ModItems.POLAR_BEAR_SPAWN_EGG.get();
+            case PANDA -> ModItems.PANDA_BEAR_SPAWN_EGG.get();
+        };
+        return new ItemStack(egg);
     }
 
     public void setVariant(BearVariant variant) {
@@ -434,7 +449,7 @@ public class MoCBearEntity extends TamableAnimal implements GrowthScaled, HasCus
             VariantGroupData<BearVariant> group = VariantGroupData.of(spawnGroupData, BearVariant.class,
                     () -> BearVariant.forBiome(level.getBiome(this.blockPosition()), this.random));
             resultGroupData = group;
-            setVariant(group.variant());
+            setVariant(BearVariant.forMember(level.getBiome(this.blockPosition()), group.variant()));
 
             // Wiki: "Bear cubs will occasionally spawn with adults." Same 1-in-4
             // roll MoCBigCatEntity uses for its own wild groups.
@@ -470,13 +485,16 @@ public class MoCBearEntity extends TamableAnimal implements GrowthScaled, HasCus
     public boolean doHurtTarget(Entity target) {
         boolean hurt = super.doHurtTarget(target);
         if (hurt) {
-            this.entityData.set(DATA_ATTACK_TICKS, ATTACK_TICKS_MAX);
-            if (getVariant() != BearVariant.PANDA && getBearState() != SITTING_STATE) {
+            if (getVariant() != BearVariant.PANDA && getBearState() == FOURS_STATE
+                    && this.random.nextInt(SWIPE_REAR_UP_ODDS) == 0) {
                 // Reuses tickBearState's existing 100-tick expiry for a short rear-up swipe,
                 // instead of adding a second timer.
                 setBearState(STANDING_STATE);
                 this.standingTicks = SWIPE_STANDING_START_TICKS;
             }
+            // Set after the pose is decided, because each pose has its own animation length.
+            this.entityData.set(DATA_ATTACK_TICKS,
+                    getBearState() == STANDING_STATE ? STANDING_ATTACK_TICKS : ATTACK_TICKS_MAX);
         }
         return hurt;
     }
