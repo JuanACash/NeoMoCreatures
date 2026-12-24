@@ -1,8 +1,11 @@
 package com.example.neomocreatures.entity.gorilla;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.LevelReader;
 
-/** Coat variants. The albino (yeti) variant will be added here. */
+/** Coat variants: the silverback and the albino (yeti) of cold places. */
 public enum GorillaVariant {
-    SILVERBACK("gorilla");
+    SILVERBACK("gorilla"),
+    ALBINO("gorilla_albino");
 
     private final String texturePrefix;
 
@@ -18,4 +21,10 @@ public enum GorillaVariant {
         GorillaVariant[] values = values();
         return ordinal >= 0 && ordinal < values.length ? values[ordinal] : SILVERBACK;
     }
+
+    /** Yetis appear wherever it is cold enough to snow. */
+    static GorillaVariant forLocation(LevelReader level, BlockPos pos) {
+        return level.getBiome(pos).is(GorillaSpawnRules.YETI_BIOMES) ? ALBINO : SILVERBACK;
+    }
+
 }

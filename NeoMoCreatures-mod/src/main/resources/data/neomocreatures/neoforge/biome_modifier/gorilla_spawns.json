@@ -1,0 +1,8 @@
+{
+  "type": "neomocreatures:config_spawns",
+  "option": "gorilla_spawns",
+  "biomes": "#neomocreatures:spawns/gorilla",
+  "spawners": [
+    { "type": "neomocreatures:moc_gorilla", "weight": 14, "minCount": 2, "maxCount": 4 }
+  ]
+}

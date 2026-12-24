@@ -1,6 +1,9 @@
 package com.example.neomocreatures.client;
 
+import java.util.Optional;
+
 import com.example.neomocreatures.entity.gorilla.GorillaAppearance;
+import com.example.neomocreatures.entity.gorilla.GorillaHelmet;
 
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -10,11 +13,12 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 
 /**
  * Knuckle-walking gorilla. Males and females share the mesh; only the head crest differs.
- * UV sheet is 128x128 model units and the PNGs are 256x256 (2 texels per unit).
+ * UV sheet is 256x256 model units and the PNGs are 512x512 (2 texels per unit).
  */
 public class MoCGorillaModel<T extends Mob & GorillaAppearance> extends HierarchicalModel<T> {
 
@@ -48,6 +52,9 @@ public class MoCGorillaModel<T extends Mob & GorillaAppearance> extends Hierarch
     private final ModelPart rightForearm;
     private final ModelPart leftLeg;
     private final ModelPart rightLeg;
+    private final ModelPart leftShin;
+    private final ModelPart rightShin;
+    private final GorillaHelmetParts helmets;
 
     public MoCGorillaModel(ModelPart root) {
         this.root = root;
@@ -56,12 +63,15 @@ public class MoCGorillaModel<T extends Mob & GorillaAppearance> extends Hierarch
         this.jaw = this.head.getChild("jaw");
         this.crest = this.head.getChild("crest");
         this.crown = this.head.getChild("crown");
+        this.helmets = new GorillaHelmetParts(this.head);
         this.leftArm = this.body.getChild("left_arm");
         this.rightArm = this.body.getChild("right_arm");
         this.leftForearm = this.leftArm.getChild("forearm");
         this.rightForearm = this.rightArm.getChild("forearm");
         this.leftLeg = root.getChild("left_leg");
         this.rightLeg = root.getChild("right_leg");
+        this.leftShin = this.leftLeg.getChild("shin");
+        this.rightShin = this.rightLeg.getChild("shin");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -82,7 +92,7 @@ public class MoCGorillaModel<T extends Mob & GorillaAppearance> extends Hierarch
         addLeg(root, "left_leg", 5F);
         addLeg(root, "right_leg", -5F);
 
-        return LayerDefinition.create(mesh, 128, 128);
+        return LayerDefinition.create(mesh, 256, 256);
     }
 
     private static void addHead(PartDefinition body) {
@@ -116,6 +126,8 @@ public class MoCGorillaModel<T extends Mob & GorillaAppearance> extends Hierarch
                 CubeListBuilder.create()
                         .texOffs(100, 31).addBox(-3.5F, -9F, -5F, 7F, 1F, 6F),
                 PartPose.ZERO);
+
+        GorillaHelmetParts.create(head);
     }
 
     private static void addArm(PartDefinition body, String name, float x) {
@@ -132,12 +144,16 @@ public class MoCGorillaModel<T extends Mob & GorillaAppearance> extends Hierarch
     }
 
     private static void addLeg(PartDefinition root, String name, float x) {
-        root.addOrReplaceChild(name,
+        PartDefinition leg = root.addOrReplaceChild(name,
                 CubeListBuilder.create()
-                        .texOffs(68, 40).addBox(-3.5F, -3F, -4F, 7F, 9F, 8F)
-                        .texOffs(100, 21).addBox(-3F, 5F, -3F, 6F, 4F, 6F)
-                        .texOffs(68, 57).addBox(-3.5F, 8F, -6F, 7F, 3F, 10F),
+                        .texOffs(68, 40).addBox(-3.5F, -3F, -4F, 7F, 9F, 8F),
                 PartPose.offset(x, 13F, 9F));
+
+        leg.addOrReplaceChild("shin",
+                CubeListBuilder.create()
+                        .texOffs(100, 21).addBox(-3F, 0F, -3F, 6F, 4F, 6F)
+                        .texOffs(68, 57).addBox(-3.5F, 3F, -6F, 7F, 3F, 10F),
+                PartPose.offset(0F, 5F, 0F));
     }
 
     @Override
@@ -151,11 +167,20 @@ public class MoCGorillaModel<T extends Mob & GorillaAppearance> extends Hierarch
         this.root.getAllParts().forEach(ModelPart::resetPose);
 
         boolean adultMale = !entity.isFemale() && !entity.isBaby();
-        this.crest.visible = adultMale;
-        this.crown.visible = !adultMale;
+        Optional<GorillaHelmet> helmet = GorillaHelmet.of(entity.getItemBySlot(EquipmentSlot.HEAD));
+        this.helmets.show(helmet);
+        this.crest.visible = adultMale && helmet.isEmpty();
+        this.crown.visible = !adultMale && helmet.isEmpty();
 
         this.head.yRot += netHeadYaw * Mth.DEG_TO_RAD;
         this.head.xRot += headPitch * Mth.DEG_TO_RAD;
+
+        if (entity.isInSittingPose()) {
+            animateSitting();
+            animateIdle(ageInTicks);
+            animateMouthClose(entity.getId(), ageInTicks);
+            return;
+        }
 
         animateWalk(limbSwing, limbSwingAmount);
         animateAttack(entity.punchesWithLeftArm());
@@ -166,6 +191,36 @@ public class MoCGorillaModel<T extends Mob & GorillaAppearance> extends Hierarch
             animateMouthClose(entity.getId(), ageInTicks);
         }
         animateGroundSlam(entity.getGroundSlamProgress(ageInTicks - entity.tickCount));
+    }
+
+    /** Upright torso, knees out, feet in front and hands resting on them. */
+    private void animateSitting() {
+        this.body.y = 9.5F;
+        this.body.z = 4.0F;
+        this.body.xRot = -1.3F;
+        this.head.xRot += 1.05F;
+
+        poseSittingArm(this.leftArm, this.leftForearm, 1.0F);
+        poseSittingArm(this.rightArm, this.rightForearm, -1.0F);
+        poseSittingLeg(this.leftLeg, this.leftShin, 1.0F);
+        poseSittingLeg(this.rightLeg, this.rightShin, -1.0F);
+    }
+
+    private static void poseSittingArm(ModelPart arm, ModelPart forearm, float side) {
+        arm.xRot = 0.85F;
+        arm.zRot = 0.04F * side;
+        forearm.xRot = -0.45F;
+        forearm.zRot = 0.42F * side;
+    }
+
+    private static void poseSittingLeg(ModelPart leg, ModelPart shin, float side) {
+        leg.x = 11.0F * side;
+        leg.y = 19.5F;
+        leg.z = -3.0F;
+        leg.xRot = -1.52F;
+        leg.yRot = -1.15F * side;
+        shin.xRot = 0.09F;
+        shin.zRot = 2.34F * side;
     }
 
     private void animateWalk(float limbSwing, float limbSwingAmount) {

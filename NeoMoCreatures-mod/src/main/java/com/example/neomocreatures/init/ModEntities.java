@@ -79,6 +79,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -251,6 +252,7 @@ public class ModEntities {
         ENTITY_TYPES.register("moc_gorilla", () -> EntityType.Builder
                 .of(MoCGorillaEntity::new, MobCategory.CREATURE)
                 .sized(1.4F, 1.7F)
+                .passengerAttachments(new Vec3(0.0D, 1.6D, -0.3D))
                 .clientTrackingRange(10)
                 .build("moc_gorilla"));
 

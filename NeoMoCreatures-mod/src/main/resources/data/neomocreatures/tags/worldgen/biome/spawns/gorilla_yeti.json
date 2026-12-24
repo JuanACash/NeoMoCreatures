@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:grove",
+    "minecraft:snowy_slopes",
+    "minecraft:frozen_peaks",
+    "minecraft:jagged_peaks",
+    { "id": "biomesoplenty:snowy_coniferous_forest", "required": false },
+    { "id": "biomesoplenty:snowy_fir_clearing", "required": false },
+    { "id": "biomeswevegone:howling_peaks", "required": false },
+    { "id": "biomeswevegone:shattered_glacier", "required": false }
+  ]
+}

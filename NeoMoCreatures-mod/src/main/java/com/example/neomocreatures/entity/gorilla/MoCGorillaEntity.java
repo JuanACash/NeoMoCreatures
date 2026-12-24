@@ -5,14 +5,19 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 
 import com.example.neomocreatures.entity.AgeGrowthScaler;
+import com.example.neomocreatures.entity.AscendingMount;
+import com.example.neomocreatures.entity.EquippedPet;
 import com.example.neomocreatures.entity.GrowthScaled;
 import com.example.neomocreatures.entity.StorablePet;
 import com.example.neomocreatures.entity.ai.DefendYoungGoal;
+import com.example.neomocreatures.entity.ai.OwnerDefense;
 import com.example.neomocreatures.entity.ai.YoungDefender;
 import com.example.neomocreatures.entity.ai.YoungDefense;
 import com.example.neomocreatures.init.ModEntities;
 import com.example.neomocreatures.init.ModSounds;
+import com.example.neomocreatures.init.ModTags;
 import com.example.neomocreatures.util.MoCInventoryUtil;
+import com.example.neomocreatures.util.MountInteractionUtil;
 import com.example.neomocreatures.util.NamingHelper;
 import com.example.neomocreatures.util.PetInteractionUtil;
 import com.example.neomocreatures.util.PetStorageTags;
@@ -28,6 +33,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -40,20 +46,25 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 public class MoCGorillaEntity extends TamableAnimal
-        implements GorillaAppearance, YoungDefender, GrowthScaled, StorablePet {
+        implements GorillaAppearance, YoungDefender, GrowthScaled, StorablePet, AscendingMount, EquippedPet {
 
     private static final float FEMALE_SCALE = 0.85F;
     private static final float BIRTH_SCALE = 0.425F;
     private static final int GROWTH_TICKS = 24000;
     private static final byte GROUND_SLAM_EVENT = 100;
+    private static final float BABY_CHANCE = 0.25F;
 
     public static final String AMULET_KEY = "Gorilla";
 
@@ -61,6 +72,8 @@ public class MoCGorillaEntity extends TamableAnimal
             SynchedEntityData.defineId(MoCGorillaEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> VARIANT =
             SynchedEntityData.defineId(MoCGorillaEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> JUMP_HELD =
+            SynchedEntityData.defineId(MoCGorillaEntity.class, EntityDataSerializers.BOOLEAN);
 
     private final GorillaGroundSlam groundSlam = new GorillaGroundSlam();
     private final GorillaTaming taming = new GorillaTaming();
@@ -84,6 +97,7 @@ public class MoCGorillaEntity extends TamableAnimal
 
     @Override
     protected void registerGoals() {
+        this.goalSelector.addGoal(0, new SitWhenOrderedToGoal(this));
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.2D, true));
         this.goalSelector.addGoal(2, new GroundSlamWarningGoal(this));
@@ -94,6 +108,12 @@ public class MoCGorillaEntity extends TamableAnimal
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(1, this.defendYoungGoal);
         this.targetSelector.addGoal(2, new TerritorialTargetGoal(this));
+        OwnerDefense.addGoals(this.targetSelector, this);
+    }
+
+    @Override
+    public boolean wantsToAttack(LivingEntity target, LivingEntity owner) {
+        return OwnerDefense.wantsToAttack(target, owner);
     }
 
     @Override
@@ -101,12 +121,16 @@ public class MoCGorillaEntity extends TamableAnimal
         super.defineSynchedData(builder);
         builder.define(FEMALE, false);
         builder.define(VARIANT, GorillaVariant.SILVERBACK.ordinal());
+        builder.define(JUMP_HELD, false);
     }
 
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
                                         MobSpawnType spawnType, @Nullable SpawnGroupData spawnData) {
         setFemale(this.random.nextBoolean());
+        if (spawnData == null) {
+            spawnData = new AgeableMob.AgeableMobGroupData(BABY_CHANCE);
+        }
         return super.finalizeSpawn(level, difficulty, spawnType, spawnData);
     }
 
@@ -155,6 +179,19 @@ public class MoCGorillaEntity extends TamableAnimal
 
     public GorillaVariant getVariant() {
         return GorillaVariant.byOrdinal(this.entityData.get(VARIANT));
+    }
+
+    @Override
+    public boolean canFreeze() {
+        return getVariant() != GorillaVariant.ALBINO && super.canFreeze();
+    }
+
+    @Override
+    public void makeStuckInBlock(BlockState state, Vec3 motionMultiplier) {
+        if (getVariant() == GorillaVariant.ALBINO && state.is(Blocks.POWDER_SNOW)) {
+            return;
+        }
+        super.makeStuckInBlock(state, motionMultiplier);
     }
 
     @Override
@@ -227,6 +264,13 @@ public class MoCGorillaEntity extends TamableAnimal
             return shared;
         }
         ItemStack stack = player.getItemInHand(hand);
+        if (tryToggleSitWithWhip(player, stack)) {
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        InteractionResult armor = GorillaArmor.tryInteract(this, player, stack);
+        if (armor != null) {
+            return armor;
+        }
         int foodPoints = GorillaTaming.pointsFor(stack);
         boolean canHeal = isTame() && getHealth() < getMaxHealth();
         boolean canTame = !isTame() && isBaby();
@@ -237,7 +281,81 @@ public class MoCGorillaEntity extends TamableAnimal
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
+
+        if (GorillaRiding.canMount(this, player)) {
+            InteractionResult itemResult = stack.interactLivingEntity(player, this, hand);
+            if (itemResult.consumesAction()) {
+                return itemResult;
+            }
+            if (!level().isClientSide) {
+                getNavigation().stop();
+                player.startRiding(this);
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+
         return super.mobInteract(player, hand);
+    }
+
+    /** The owner's whip toggles sitting on a tamed gorilla. */
+    private boolean tryToggleSitWithWhip(Player player, ItemStack stack) {
+        if (!isTame() || !isOwnedBy(player) || !stack.is(ModTags.WHIPS)) {
+            return false;
+        }
+        if (!level().isClientSide) {
+            setOrderedToSit(!isOrderedToSit());
+            setTarget(null);
+            getNavigation().stop();
+            PetInteractionUtil.useWhip(this, player, stack);
+        }
+        return true;
+    }
+
+    @Nullable
+    @Override
+    public LivingEntity getControllingPassenger() {
+        if (GorillaRiding.canCarryRider(this) && getFirstPassenger() instanceof Player player) {
+            return player;
+        }
+        return super.getControllingPassenger();
+    }
+
+    @Override
+    protected Vec3 getRiddenInput(Player player, Vec3 travelVector) {
+        return GorillaRiding.input(player);
+    }
+
+    @Override
+    protected float getRiddenSpeed(Player player) {
+        return (float) getAttributeValue(Attributes.MOVEMENT_SPEED);
+    }
+
+    @Override
+    protected void tickRidden(Player player, Vec3 travelVector) {
+        super.tickRidden(player, travelVector);
+        MountInteractionUtil.alignWithRider(this, player, MountInteractionUtil.PITCH_HALF);
+        if (isControlledByLocalInstance() && this.entityData.get(JUMP_HELD)) {
+            GorillaRiding.jump(this);
+        }
+    }
+
+    @Override
+    public void setAscendHeld(boolean held) {
+        this.entityData.set(JUMP_HELD, held);
+    }
+
+    /** Prevents a stale jump input after the rider dismounts. */
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        if (!isVehicle()) {
+            setAscendHeld(false);
+        }
+    }
+
+    @Override
+    public void dropAllEquipment() {
+        GorillaArmor.drop(this);
     }
 
     /** Heals a tamed gorilla, or advances the taming of a wild baby. */
@@ -289,6 +407,8 @@ public class MoCGorillaEntity extends TamableAnimal
         MoCGorillaEntity baby = ModEntities.MOC_GORILLA.get().create(level);
         if (baby != null) {
             baby.setFemale(this.random.nextBoolean());
+            baby.entityData.set(VARIANT, this.entityData.get(VARIANT));
+            this.entityData.set(VARIANT, GorillaVariant.forLocation(level, blockPosition()).ordinal());
         }
         return baby;
     }

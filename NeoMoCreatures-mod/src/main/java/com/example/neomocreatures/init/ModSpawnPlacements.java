@@ -29,6 +29,7 @@ import static com.example.neomocreatures.init.ModEntities.MOC_FLAME_WRAITH;
 import static com.example.neomocreatures.init.ModEntities.MOC_FLY;
 import static com.example.neomocreatures.init.ModEntities.MOC_FOX;
 import static com.example.neomocreatures.init.ModEntities.MOC_GOAT;
+import static com.example.neomocreatures.init.ModEntities.MOC_GORILLA;
 import static com.example.neomocreatures.init.ModEntities.MOC_GRASSHOPPER;
 import static com.example.neomocreatures.init.ModEntities.MOC_GREEN_OGRE;
 import static com.example.neomocreatures.init.ModEntities.MOC_HELL_RAT;
@@ -67,6 +68,7 @@ import static com.example.neomocreatures.init.ModEntities.WYVERN_TIER2;
 
 import java.util.List;
 
+import com.example.neomocreatures.entity.gorilla.GorillaSpawnRules;
 import com.example.neomocreatures.entity.ogre.MoCOgreEntity;
 import com.example.neomocreatures.entity.wyvern.MoCWyvernEntity;
 
@@ -112,6 +114,7 @@ public final class ModSpawnPlacements {
         place(event, MOC_KOMODO_DRAGON.get(), SpawnPlacementTypes.ON_GROUND, animalRules());
         place(event, MOC_FOX.get(), SpawnPlacementTypes.ON_GROUND, animalRules());
         place(event, MOC_CHIMPANZEE.get(), SpawnPlacementTypes.ON_GROUND, animalRules());
+        place(event, MOC_GORILLA.get(), SpawnPlacementTypes.ON_GROUND, GorillaSpawnRules::canSpawn);
         place(event, MOC_RACCOON.get(), SpawnPlacementTypes.ON_GROUND, animalRules());
         place(event, MOC_TURKEY.get(), SpawnPlacementTypes.ON_GROUND, animalRules());
         place(event, MOC_GOAT.get(), SpawnPlacementTypes.ON_GROUND, animalRules());

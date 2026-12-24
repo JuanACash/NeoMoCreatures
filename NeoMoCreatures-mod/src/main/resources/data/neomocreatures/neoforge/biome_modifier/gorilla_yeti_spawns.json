@@ -1,0 +1,8 @@
+{
+  "type": "neomocreatures:config_spawns",
+  "option": "gorilla_yeti_spawns",
+  "biomes": "#neomocreatures:spawns/gorilla_yeti",
+  "spawners": [
+    { "type": "neomocreatures:moc_gorilla", "weight": 6, "minCount": 1, "maxCount": 2 }
+  ]
+}

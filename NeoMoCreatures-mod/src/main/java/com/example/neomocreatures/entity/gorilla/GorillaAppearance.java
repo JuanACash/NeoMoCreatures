@@ -11,4 +11,6 @@ public interface GorillaAppearance {
     /** Arm used by the current punch. */
     boolean punchesWithLeftArm();
 
+    boolean isInSittingPose();
+
 }
