@@ -13,4 +13,7 @@ public interface GorillaAppearance {
 
     boolean isInSittingPose();
 
+    /** Two-legged stance from 0 (all fours) to 1 (upright). */
+    float getBipedalProgress(float partialTick);
+
 }

@@ -190,6 +190,7 @@ public class MoCGorillaModel<T extends Mob & GorillaAppearance> extends Hierarch
             animateHeadScratch(entity.getId(), ageInTicks);
             animateMouthClose(entity.getId(), ageInTicks);
         }
+        animateBipedal(entity.getBipedalProgress(ageInTicks - entity.tickCount), limbSwing, limbSwingAmount);
         animateGroundSlam(entity.getGroundSlamProgress(ageInTicks - entity.tickCount));
     }
 
@@ -232,6 +233,33 @@ public class MoCGorillaModel<T extends Mob & GorillaAppearance> extends Hierarch
         this.rightForearm.xRot -= Math.max(0.0F, swing) * ELBOW_BEND;
         this.leftLeg.xRot -= swing * LEG_SWING;
         this.rightLeg.xRot += swing * LEG_SWING;
+    }
+
+    /** Blends from knuckle walking to an upright walk. */
+    private void animateBipedal(float progress, float limbSwing, float limbSwingAmount) {
+        if (progress <= 0.0F) {
+            return;
+        }
+        float swing = Mth.cos(limbSwing * LIMB_FREQUENCY) * limbSwingAmount;
+
+        this.body.y = Mth.lerp(progress, this.body.y, 5.0F);
+        this.body.z = Mth.lerp(progress, this.body.z, 3.0F);
+        this.body.xRot = Mth.lerp(progress, this.body.xRot, -1.15F);
+        this.head.xRot = Mth.lerp(progress, this.head.xRot, 1.2F);
+        this.head.yRot = Mth.lerp(progress, this.head.yRot, 0.0F);
+        this.head.zRot = Mth.lerp(progress, this.head.zRot, 0.0F);
+
+        poseUprightSide(progress, this.leftArm, this.leftForearm, this.leftLeg, swing, 1.0F);
+        poseUprightSide(progress, this.rightArm, this.rightForearm, this.rightLeg, -swing, -1.0F);
+    }
+
+    private static void poseUprightSide(float progress, ModelPart arm, ModelPart forearm,
+                                        ModelPart leg, float swing, float side) {
+        arm.xRot = Mth.lerp(progress, arm.xRot, 1.15F + swing * 0.4F);
+        arm.zRot = Mth.lerp(progress, arm.zRot, 0.06F * side);
+        forearm.xRot = Mth.lerp(progress, forearm.xRot, -0.25F);
+        leg.z = Mth.lerp(progress, leg.z, 4.0F);
+        leg.xRot = Mth.lerp(progress, leg.xRot, -swing);
     }
 
     private void animateAttack(boolean leftPunch) {

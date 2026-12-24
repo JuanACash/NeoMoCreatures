@@ -14,9 +14,11 @@ import com.example.neomocreatures.entity.ai.OwnerDefense;
 import com.example.neomocreatures.entity.ai.YoungDefender;
 import com.example.neomocreatures.entity.ai.YoungDefense;
 import com.example.neomocreatures.init.ModEntities;
+import com.example.neomocreatures.init.ModItems;
 import com.example.neomocreatures.init.ModSounds;
 import com.example.neomocreatures.init.ModTags;
 import com.example.neomocreatures.util.MoCInventoryUtil;
+import com.example.neomocreatures.util.MoCLootUtil;
 import com.example.neomocreatures.util.MountInteractionUtil;
 import com.example.neomocreatures.util.NamingHelper;
 import com.example.neomocreatures.util.PetInteractionUtil;
@@ -50,6 +52,7 @@ import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -64,7 +67,6 @@ public class MoCGorillaEntity extends TamableAnimal
     private static final float BIRTH_SCALE = 0.425F;
     private static final int GROWTH_TICKS = 24000;
     private static final byte GROUND_SLAM_EVENT = 100;
-    private static final float BABY_CHANCE = 0.25F;
 
     public static final String AMULET_KEY = "Gorilla";
 
@@ -74,9 +76,12 @@ public class MoCGorillaEntity extends TamableAnimal
             SynchedEntityData.defineId(MoCGorillaEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> JUMP_HELD =
             SynchedEntityData.defineId(MoCGorillaEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> UPRIGHT =
+            SynchedEntityData.defineId(MoCGorillaEntity.class, EntityDataSerializers.BOOLEAN);
 
     private final GorillaGroundSlam groundSlam = new GorillaGroundSlam();
     private final GorillaTaming taming = new GorillaTaming();
+    private final GorillaBipedalWalk bipedalWalk = new GorillaBipedalWalk();
     private DefendYoungGoal defendYoungGoal;
 
     private final AgeGrowthScaler growth =
@@ -101,6 +106,7 @@ public class MoCGorillaEntity extends TamableAnimal
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.2D, true));
         this.goalSelector.addGoal(2, new GroundSlamWarningGoal(this));
+        this.goalSelector.addGoal(4, new GorillaFollowAdultGoal(this, 1.1D));
         this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 1.0D));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -122,14 +128,26 @@ public class MoCGorillaEntity extends TamableAnimal
         builder.define(FEMALE, false);
         builder.define(VARIANT, GorillaVariant.SILVERBACK.ordinal());
         builder.define(JUMP_HELD, false);
+        builder.define(UPRIGHT, false);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (VARIANT.equals(key) && !level().isClientSide) {
+            getAttribute(Attributes.MAX_HEALTH).setBaseValue(getVariant().maxHealth());
+            getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(getVariant().attackDamage());
+        }
     }
 
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
                                         MobSpawnType spawnType, @Nullable SpawnGroupData spawnData) {
         setFemale(this.random.nextBoolean());
+        this.entityData.set(VARIANT, GorillaVariant.forLocation(level, blockPosition()).ordinal());
+        setHealth(getMaxHealth());
         if (spawnData == null) {
-            spawnData = new AgeableMob.AgeableMobGroupData(BABY_CHANCE);
+            spawnData = new AgeableMob.AgeableMobGroupData(getVariant().babyChance());
         }
         return super.finalizeSpawn(level, difficulty, spawnType, spawnData);
     }
@@ -139,9 +157,31 @@ public class MoCGorillaEntity extends TamableAnimal
         updateSwingTime();
         super.aiStep();
         updateGrowthScale();
+        updateBipedalWalk();
         if (this.groundSlam.tick() && level() instanceof ServerLevel serverLevel) {
             GroundImpactEffect.spawn(serverLevel, this);
         }
+    }
+
+    private void updateBipedalWalk() {
+        if (level().isClientSide) {
+            this.bipedalWalk.tickClient(this.entityData.get(UPRIGHT), isVehicle());
+            return;
+        }
+        boolean allowed = !isVehicle() && !isInSittingPose() && !isInWater()
+                && !isSlamming() && getTarget() == null;
+        this.entityData.set(UPRIGHT,
+                this.bipedalWalk.tickServer(allowed, !getNavigation().isDone(), this.random));
+    }
+
+    @Override
+    public float getBipedalProgress(float partialTick) {
+        return isVehicle() ? 0.0F : this.bipedalWalk.progress(partialTick);
+    }
+
+    /** Males of both variants and female yetis warn and attack intruders. */
+    boolean guardsTerritory() {
+        return !isFemale() || getVariant() == GorillaVariant.ALBINO;
     }
 
     void startGroundSlam() {
@@ -358,6 +398,15 @@ public class MoCGorillaEntity extends TamableAnimal
         GorillaArmor.drop(this);
     }
 
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, damageSource, recentlyHit);
+
+        int lootingLevel = MoCLootUtil.getLootingLevel(level, damageSource);
+        Item pelt = getVariant() == GorillaVariant.ALBINO ? ModItems.FUR.get() : ModItems.HIDE.get();
+        MoCLootUtil.dropItems(this, pelt, MoCLootUtil.rollWithFlatLooting(this.random, 3, lootingLevel, 5));
+    }
+
     /** Heals a tamed gorilla, or advances the taming of a wild baby. */
     private void eat(Player player, ItemStack stack, int foodPoints) {
         float healing = GorillaTaming.healingFor(stack);
@@ -408,7 +457,7 @@ public class MoCGorillaEntity extends TamableAnimal
         if (baby != null) {
             baby.setFemale(this.random.nextBoolean());
             baby.entityData.set(VARIANT, this.entityData.get(VARIANT));
-            this.entityData.set(VARIANT, GorillaVariant.forLocation(level, blockPosition()).ordinal());
+            baby.setHealth(baby.getMaxHealth());
         }
         return baby;
     }

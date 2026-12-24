@@ -26,9 +26,9 @@ final class TerritorialTargetGoal extends NearestAttackableTargetGoal<Player> {
     }
 
     private static boolean isIntruder(MoCGorillaEntity gorilla, LivingEntity intruder) {
-        boolean invadesMale = !gorilla.isFemale()
+        boolean invadesTerritory = gorilla.guardsTerritory()
                 && gorilla.distanceToSqr(intruder) <= ATTACK_RANGE * ATTACK_RANGE;
-        return invadesMale || isNearBaby(gorilla, intruder);
+        return invadesTerritory || isNearBaby(gorilla, intruder);
     }
 
     private static boolean isNearBaby(MoCGorillaEntity gorilla, LivingEntity intruder) {

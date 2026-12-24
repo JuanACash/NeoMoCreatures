@@ -23,7 +23,7 @@ final class GroundSlamWarningGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (this.gorilla.isBaby() || this.gorilla.isFemale() || this.gorilla.isTame()
+        if (this.gorilla.isBaby() || !this.gorilla.guardsTerritory() || this.gorilla.isTame()
                 || this.gorilla.getTarget() != null || this.gorilla.tickCount < this.readyAtTick) {
             return false;
         }
