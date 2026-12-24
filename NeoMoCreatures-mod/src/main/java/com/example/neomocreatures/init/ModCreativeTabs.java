@@ -308,6 +308,7 @@ public final class ModCreativeTabs {
         output.accept(ModItems.RACCOON_SPAWN_EGG.get());
         output.accept(ModItems.CHIMPANZEE_SPAWN_EGG.get());
         output.accept(ModItems.GORILLA_SPAWN_EGG.get());
+        output.accept(ModItems.MEERKAT_SPAWN_EGG.get());
         output.accept(ModItems.TURKEY_SPAWN_EGG.get());
         output.accept(ModItems.BIRD_SPAWN_EGG.get());
         output.accept(ModItems.GOAT_SPAWN_EGG.get());

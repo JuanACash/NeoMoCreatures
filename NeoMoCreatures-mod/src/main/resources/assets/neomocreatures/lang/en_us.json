@@ -405,6 +405,7 @@
   "item.neomocreatures.biggolem_spawn_egg": "Big Golem Spawn Egg",
   "item.neomocreatures.medusa_spawn_egg": "Medusa Spawn Egg",
   "item.neomocreatures.gorilla_spawn_egg": "Gorilla Spawn Egg",
+  "item.neomocreatures.meerkat_spawn_egg": "Meerkat Spawn Egg",
 
   "biome.neomocreatures.ogrelair": "Ogre Lair",
   "biome.neomocreatures.ogrelairswamp": "Ogre Lair Swamp",
@@ -667,6 +668,7 @@
   "entity.neomocreatures.moc_ogre_dynamite": "Ogre Dynamite",
   "entity.neomocreatures.moc_werewolf": "Werewolf",
   "entity.neomocreatures.moc_gorilla": "Gorilla",
+  "entity.neomocreatures.moc_meerkat": "Meerkat",
   "entity.neomocreatures.moc_wild_wolf": "Wild Wolf",
   "entity.neomocreatures.moc_minotaur": "Minotaur",
   "entity.neomocreatures.moc_boar": "Boar",
