@@ -477,6 +477,11 @@ public class MoCKittyEntity extends TamableAnimal implements CarriedPet, GrowthS
     }
 
     @Override
+    public float getAgeScale() {
+        return 1.0F; // Growth is fully handled by the SCALE attribute
+    }
+
+    @Override
     public void updateGrowthScale() {
         this.growth.tick(this);
     }

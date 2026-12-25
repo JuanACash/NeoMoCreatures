@@ -754,5 +754,14 @@
   },
   "moc_meerkat.death": {
     "sounds": [ "neomocreatures:moc_bunny/rabbit_dying" ]
+  },
+  "moc_vulture.ambient": {
+    "sounds": [ "neomocreatures:moc_vulture/vulture_idle" ]
+  },
+  "moc_vulture.hurt": {
+    "sounds": [ { "name": "neomocreatures:moc_vulture/vulture_idle", "pitch": 1.4 } ]
+  },
+  "moc_vulture.death": {
+    "sounds": [ { "name": "neomocreatures:moc_vulture/vulture_idle", "pitch": 0.7 } ]
   }
 }

@@ -298,6 +298,11 @@ public class MoCTurtleEntity extends TamableAnimal implements CarriedPet, Growth
     }
 
     @Override
+    public float getAgeScale() {
+        return 1.0F; // Growth is fully handled by the SCALE attribute
+    }
+
+    @Override
     public void updateGrowthScale() {
         this.tickGrowth();
     }

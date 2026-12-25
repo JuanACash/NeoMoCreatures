@@ -93,6 +93,7 @@ public final class SpawnConfig {
         DEFAULT_WEIGHTS.put("stingray_spawns", 11);
         DEFAULT_WEIGHTS.put("turkey_spawns", 10);
         DEFAULT_WEIGHTS.put("turtle_spawns", 12);
+        DEFAULT_WEIGHTS.put("vulture_spawns", 10);
         DEFAULT_WEIGHTS.put("werewolf_spawns", 70);
         DEFAULT_WEIGHTS.put("werewolf_spawns_nether", 25);
         DEFAULT_WEIGHTS.put("medusa_spawns", 70);

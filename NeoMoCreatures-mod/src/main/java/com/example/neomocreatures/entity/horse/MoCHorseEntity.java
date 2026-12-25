@@ -96,6 +96,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 public class MoCHorseEntity extends AbstractHorse implements StorablePet, AscendingMount, DescendingMount, EquippedPet, FireproofMount {
 
+    private static final float FOAL_BIRTH_SCALE = 0.5F;
+    private static final float FOAL_GROWTH_TICKS = 24000.0F;
+    /** Smaller changes are not worth a hitbox rebuild. */
+    private static final float HITBOX_SYNC_THRESHOLD = 0.01F;
+    private float lastHitboxScale;
+
     private static final EntityDataAccessor<Integer> DATA_SPECIES =
             SynchedEntityData.defineId(MoCHorseEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_COAT =
@@ -731,6 +737,25 @@ public class MoCHorseEntity extends AbstractHorse implements StorablePet, Ascend
 
     public int getSyncedAge() {
         return this.entityData.get(DATA_SYNCED_AGE);
+    }
+
+    @Override
+    public float getAgeScale() {
+        if (!this.isBaby()) {
+            return 1.0F;
+        }
+        float progress = Mth.clamp((getSyncedAge() + FOAL_GROWTH_TICKS) / FOAL_GROWTH_TICKS, 0.0F, 1.0F);
+        return Mth.lerp(progress, FOAL_BIRTH_SCALE, 1.0F);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_SYNCED_AGE.equals(key)
+                && Math.abs(getAgeScale() - this.lastHitboxScale) >= HITBOX_SYNC_THRESHOLD) {
+            this.lastHitboxScale = getAgeScale();
+            this.refreshDimensions();
+        }
     }
 
     public int getMouthTicks() {

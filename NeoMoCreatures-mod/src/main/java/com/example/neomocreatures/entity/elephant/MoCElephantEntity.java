@@ -12,6 +12,7 @@ import com.example.neomocreatures.entity.AgeGrowthScaler;
 import com.example.neomocreatures.entity.EquippedPet;
 import com.example.neomocreatures.entity.GrowthScaled;
 import com.example.neomocreatures.entity.StorablePet;
+import com.example.neomocreatures.entity.VariantGroupData;
 import com.example.neomocreatures.entity.ai.ConditionalMeleeAttackGoal;
 import com.example.neomocreatures.entity.ai.ConditionalStrollGoal;
 import com.example.neomocreatures.entity.ai.OwnerDefense;
@@ -554,16 +555,22 @@ public class MoCElephantEntity extends TamableAnimal implements GrowthScaled, Pl
             DifficultyInstance difficulty,
             MobSpawnType spawnReason,
             @Nullable SpawnGroupData spawnGroupData) {
-        ElephantVariant variant = (spawnReason == MobSpawnType.NATURAL
-                || spawnReason == MobSpawnType.CHUNK_GENERATION)
-                ? ElephantVariant.forBiome(level.getBiome(this.blockPosition()), this.random)
-                : ElephantVariant.randomSpawnable(this.random);
-        setVariant(variant);
+        SpawnGroupData resultGroupData = spawnGroupData;
+
+        if (spawnReason == MobSpawnType.NATURAL || spawnReason == MobSpawnType.CHUNK_GENERATION) {
+            // The first member picks the species and the rest of the herd inherits it
+            VariantGroupData<ElephantVariant> group = VariantGroupData.of(spawnGroupData, ElephantVariant.class,
+                    () -> ElephantVariant.forBiome(level.getBiome(this.blockPosition()), this.random));
+            resultGroupData = group;
+            setVariant(group.variant());
+        } else {
+            setVariant(ElephantVariant.randomSpawnable(this.random));
+        }
         // Both adults and babies spawn naturally, per the wiki.
         if (this.random.nextInt(2) == 0) {
             this.setAge(-GROWTH_TICKS);
         }
-        return super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, resultGroupData);
     }
 
     @Override
@@ -1082,6 +1089,11 @@ public class MoCElephantEntity extends TamableAnimal implements GrowthScaled, Pl
     }
 
     private final AgeGrowthScaler growth = new AgeGrowthScaler();
+
+    @Override
+    public float getAgeScale() {
+        return 1.0F; // Growth is fully handled by the SCALE attribute
+    }
 
     @Override
     public void updateGrowthScale() {

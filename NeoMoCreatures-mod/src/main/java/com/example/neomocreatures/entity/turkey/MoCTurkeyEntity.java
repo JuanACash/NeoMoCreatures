@@ -140,6 +140,11 @@ public class MoCTurkeyEntity extends TamableAnimal implements GrowthScaled, Stor
     private final AgeGrowthScaler growth = new AgeGrowthScaler(GROWTH_TICKS, BABY_SCALE, 1.0F);
 
     @Override
+    public float getAgeScale() {
+        return 1.0F; // Growth is fully handled by the SCALE attribute
+    }
+
+    @Override
     public void updateGrowthScale() {
         this.growth.tick(this);
     }

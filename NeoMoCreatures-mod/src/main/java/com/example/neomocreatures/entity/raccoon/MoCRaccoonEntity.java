@@ -142,6 +142,11 @@ public class MoCRaccoonEntity extends TamableAnimal implements GrowthScaled, Sto
     }
 
     @Override
+    public float getAgeScale() {
+        return 1.0F; // Growth is fully handled by the SCALE attribute
+    }
+
+    @Override
     public void updateGrowthScale() {
         this.growth.tick(this);
     }

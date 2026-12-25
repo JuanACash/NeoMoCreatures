@@ -251,6 +251,14 @@ public class MoCDeerEntity extends TamableAnimal implements YoungDefender {
         return variant.getFixedScale() > 0.0F ? variant.getFixedScale() : this.getMocAge() * 0.01F;
     }
 
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_MOC_AGE.equals(key) || DATA_VARIANT.equals(key)) {
+            this.refreshDimensions();
+        }
+    }
+
     /** Original: getDamageAfterMagicAbsorb-equivalent override — never takes fall damage. */
     @Override
     public boolean causeFallDamage(float distance, float damageMultiplier, DamageSource source) {

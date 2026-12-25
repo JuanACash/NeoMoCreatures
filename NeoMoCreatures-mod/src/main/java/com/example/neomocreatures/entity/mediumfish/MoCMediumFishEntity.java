@@ -220,6 +220,11 @@ public abstract class MoCMediumFishEntity extends TamableAnimal implements EggHa
     }
 
     @Override
+    public float getAgeScale() {
+        return 1.0F; // Growth is fully handled by the SCALE attribute
+    }
+
+    @Override
     public void updateGrowthScale() {
         this.tickGrowth();
     }

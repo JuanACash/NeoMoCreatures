@@ -797,6 +797,11 @@ public class MoCManticoreEntity extends TamableAnimal implements GrowthScaled, E
     }
 
     @Override
+    public float getAgeScale() {
+        return 1.0F; // Growth is fully handled by the SCALE attribute
+    }
+
+    @Override
     public void updateGrowthScale() {
         this.growth.tick(this);
     }

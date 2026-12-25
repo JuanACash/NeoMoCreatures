@@ -4,6 +4,7 @@ import com.example.neomocreatures.NeoMoCreatures;
 import com.example.neomocreatures.breeding.MoCHorseGenetics;
 import com.example.neomocreatures.entity.horse.MoCHorseEntity;
 import com.example.neomocreatures.init.ModItems;
+import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -16,8 +17,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
-
-import com.mojang.blaze3d.vertex.PoseStack;
 
 public class MoCHorseRenderer extends MobRenderer<MoCHorseEntity, MoCHorseModel> {
 
@@ -32,15 +31,7 @@ public class MoCHorseRenderer extends MobRenderer<MoCHorseEntity, MoCHorseModel>
 
     @Override
     protected void scale(MoCHorseEntity entity, PoseStack poseStack, float partialTick) {
-        float scale;
-        if (entity.isBaby()) {
-            int age = entity.getSyncedAge(); // NOT getAge() — that's server-only
-            float progress = (age + 24000F) / 24000F;
-            progress = Math.max(0F, Math.min(1F, progress));
-            scale = 0.5F + 0.5F * progress;
-        } else {
-            scale = 1.0F;
-        }
+        float scale = entity.getAgeScale();
         poseStack.scale(scale, scale, scale);
     }
 

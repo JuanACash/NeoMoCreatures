@@ -5,6 +5,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 
 import com.example.neomocreatures.NeoMoCreatures;
+import com.example.neomocreatures.entity.CarriedPet;
 import com.example.neomocreatures.entity.GrowthScaled;
 import com.example.neomocreatures.entity.ScaleHitboxSync;
 import com.example.neomocreatures.entity.StorablePet;
@@ -214,6 +215,11 @@ public class MoCSharkEntity extends TamableAnimal implements EggHatchable, Growt
             }
         }
         this.hitboxSync.sync(this);
+    }
+
+    @Override
+    public float getAgeScale() {
+        return 1.0F; // Growth is fully handled by the SCALE attribute
     }
 
     @Override

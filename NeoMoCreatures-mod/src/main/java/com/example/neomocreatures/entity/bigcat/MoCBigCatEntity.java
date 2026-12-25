@@ -1049,6 +1049,11 @@ public class MoCBigCatEntity extends TamableAnimal implements GrowthScaled, Play
     private final AgeGrowthScaler growth = new AgeGrowthScaler();
 
     @Override
+    public float getAgeScale() {
+        return 1.0F; // Growth is fully handled by the SCALE attribute
+    }
+
+    @Override
     public void updateGrowthScale() {
         this.growth.tick(this, getVariant().getGrowthTicks(), BABY_SCALE, (float) getVariant().getRenderScale());
     }

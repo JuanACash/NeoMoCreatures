@@ -301,6 +301,11 @@ public class MoCFoxEntity extends TamableAnimal implements GrowthScaled, Storabl
     }
 
     @Override
+    public float getAgeScale() {
+        return 1.0F; // Growth is fully handled by the SCALE attribute
+    }
+
+    @Override
     public void updateGrowthScale() {
         this.growth.tick(this);
     }

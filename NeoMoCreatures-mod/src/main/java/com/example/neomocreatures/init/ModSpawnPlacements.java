@@ -60,6 +60,7 @@ import static com.example.neomocreatures.init.ModEntities.MOC_SNAKE;
 import static com.example.neomocreatures.init.ModEntities.MOC_STINGRAY;
 import static com.example.neomocreatures.init.ModEntities.MOC_TURKEY;
 import static com.example.neomocreatures.init.ModEntities.MOC_TURTLE;
+import static com.example.neomocreatures.init.ModEntities.MOC_VULTURE;
 import static com.example.neomocreatures.init.ModEntities.MOC_WEREWOLF;
 import static com.example.neomocreatures.init.ModEntities.MOC_WILD_WOLF;
 import static com.example.neomocreatures.init.ModEntities.MOC_WRAITH;
@@ -121,7 +122,9 @@ public final class ModSpawnPlacements {
         place(event, MOC_GOAT.get(), SpawnPlacementTypes.ON_GROUND, animalRules());
         place(event, MOC_BUNNY.get(), SpawnPlacementTypes.ON_GROUND, animalRules());
         place(event, MOC_BIRD.get(), SpawnPlacementTypes.ON_GROUND, animalRules());
-
+        place(event, MOC_VULTURE.get(), SpawnPlacementTypes.ON_GROUND,
+                (type, level, reason, pos, random) ->
+                        level.getBlockState(pos.below()).canOcclude() && level.canSeeSky(pos));
         place(event, MOC_HORSE_MOB.get(), SpawnPlacementTypes.ON_GROUND, horseMobRule());
         registerWyverns(event);
         place(event, MOC_MANTICORE.get(), SpawnPlacementTypes.ON_GROUND, manticoreRule());

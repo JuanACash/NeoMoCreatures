@@ -205,6 +205,14 @@ public class MoCBoarEntity extends Animal implements YoungDefender {
     }
 
     @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_MOC_AGE.equals(key)) {
+            this.refreshDimensions();
+        }
+    }
+
+    @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt(TAG_MOC_AGE, this.getMocAge());
