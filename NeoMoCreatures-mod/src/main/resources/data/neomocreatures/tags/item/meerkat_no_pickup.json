@@ -1,8 +1,6 @@
 {
   "replace": false,
   "values": [
-    "neomocreatures:whip",
-    "neomocreatures:reptile_whip",
     "neomocreatures:scroll_of_freedom",
     "neomocreatures:scroll_of_owner",
     "neomocreatures:scroll_of_sale",

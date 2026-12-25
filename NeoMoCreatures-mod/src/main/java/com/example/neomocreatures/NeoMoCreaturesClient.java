@@ -82,6 +82,7 @@ public class NeoMoCreaturesClient {
                 event.registerLayerDefinition(MoCGorillaRenderer.MOC_GORILLA_LAYER, MoCGorillaModel::createBodyLayer);
                 event.registerLayerDefinition(MoCMeerkatRenderer.MOC_MEERKAT_LAYER, MoCMeerkatModel::createBodyLayer);
                 event.registerLayerDefinition(MoCTurkeyRenderer.MOC_TURKEY_LAYER, MoCTurkeyModel::createBodyLayer);
+                event.registerLayerDefinition(MoCVultureRenderer.MOC_VULTURE_LAYER, MoCVultureModel::createBodyLayer);
                 event.registerLayerDefinition(MoCGoatRenderer.MOC_GOAT_LAYER, MoCGoatModel::createBodyLayer);
                 event.registerLayerDefinition(MoCKittyRenderer.MOC_KITTY_LAYER, MoCKittyModel::createBodyLayer);
                 event.registerLayerDefinition(MoCKittyBedRenderer.MOC_KITTY_BED_LAYER, MoCKittyBedModel::createBodyLayer);
@@ -173,6 +174,7 @@ public class NeoMoCreaturesClient {
                 event.registerEntityRenderer(ModEntities.MOC_GORILLA.get(), MoCGorillaRenderer::new);
                 event.registerEntityRenderer(ModEntities.MOC_MEERKAT.get(), MoCMeerkatRenderer::new);
                 event.registerEntityRenderer(ModEntities.MOC_TURKEY.get(), MoCTurkeyRenderer::new);
+                event.registerEntityRenderer(ModEntities.MOC_VULTURE.get(), MoCVultureRenderer::new);
                 event.registerEntityRenderer(ModEntities.MOC_GOAT.get(), MoCGoatRenderer::new);
                 event.registerEntityRenderer(ModEntities.MOC_KITTY.get(), MoCKittyRenderer::new);
                 event.registerEntityRenderer(ModEntities.MOC_KITTY_BED.get(), MoCKittyBedRenderer::new);

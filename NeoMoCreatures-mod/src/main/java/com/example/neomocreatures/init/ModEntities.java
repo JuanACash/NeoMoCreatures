@@ -70,6 +70,7 @@ import com.example.neomocreatures.entity.snake.MoCSnakeEntity;
 import com.example.neomocreatures.entity.stingray.MoCStingrayEntity;
 import com.example.neomocreatures.entity.turkey.MoCTurkeyEntity;
 import com.example.neomocreatures.entity.turtle.MoCTurtleEntity;
+import com.example.neomocreatures.entity.vulture.MoCVultureEntity;
 import com.example.neomocreatures.entity.werewolf.MoCWerewolfEntity;
 import com.example.neomocreatures.entity.wildwolf.MoCWildWolfEntity;
 import com.example.neomocreatures.entity.wraith.MoCFlameWraithEntity;
@@ -227,6 +228,13 @@ public class ModEntities {
                 .sized(0.7F, 0.9F)
                 .clientTrackingRange(8)
                 .build("moc_turkey"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<MoCVultureEntity>> MOC_VULTURE =
+        ENTITY_TYPES.register("moc_vulture", () -> EntityType.Builder
+                .of(MoCVultureEntity::new, MobCategory.CREATURE)
+                .sized(0.8F, 1.1F)
+                .clientTrackingRange(10)
+                .build("moc_vulture"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<MoCGoatEntity>> MOC_GOAT =
         ENTITY_TYPES.register("moc_goat", () -> EntityType.Builder
