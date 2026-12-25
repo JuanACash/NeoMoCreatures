@@ -1,0 +1,8 @@
+{
+  "type": "neomocreatures:config_spawns",
+  "option": "meerkat_spawns",
+  "biomes": "#neomocreatures:spawns/meerkat",
+  "spawners": [
+    { "type": "neomocreatures:moc_meerkat", "weight": 12, "minCount": 3, "maxCount": 5 }
+  ]
+}

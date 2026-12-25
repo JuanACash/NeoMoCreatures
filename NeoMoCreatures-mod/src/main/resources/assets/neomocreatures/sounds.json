@@ -743,5 +743,16 @@
     "sounds": [
       "neomocreatures:moc_minotaur/minotaur_charge"
     ]
+  },
+  "moc_meerkat.ambient": {
+    "sounds": [ "neomocreatures:moc_meerkat/meerkat_idle" ]
+  },
+  "moc_meerkat.hurt": {
+    "sounds": [
+      "neomocreatures:moc_raccoon/raccoon_hurt1"
+    ]
+  },
+  "moc_meerkat.death": {
+    "sounds": [ "neomocreatures:moc_bunny/rabbit_dying" ]
   }
 }

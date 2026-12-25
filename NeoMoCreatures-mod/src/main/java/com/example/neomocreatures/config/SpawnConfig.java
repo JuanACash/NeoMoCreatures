@@ -61,6 +61,7 @@ public final class SpawnConfig {
         DEFAULT_WEIGHTS.put("jellyfish_spawns", 14);
         DEFAULT_WEIGHTS.put("komodo_dragon_spawns", 15);
         DEFAULT_WEIGHTS.put("maggot_spawns", 15);
+        DEFAULT_WEIGHTS.put("meerkat_spawns", 12);
         DEFAULT_WEIGHTS.put("manta_ray_spawns", 10);
         DEFAULT_WEIGHTS.put("manticore_spawns_nether", 40);
         DEFAULT_WEIGHTS.put("manticore_spawns_overworld", 90);

@@ -60,6 +60,7 @@ public final class StoredPetRegistry {
             StoredPetType.of("Snake", ModEntities.MOC_SNAKE),
             StoredPetType.of("Bunny", ModEntities.MOC_BUNNY),
             StoredPetType.of("Bird", ModEntities.MOC_BIRD),
+            StoredPetType.of("Meerkat", ModEntities.MOC_MEERKAT),
             StoredPetType.of(MoCTurtleEntity.AMULET_KEY, ModEntities.MOC_TURTLE),
             StoredPetType.of(MoCChimpanzeeEntity.AMULET_KEY, ModEntities.MOC_CHIMPANZEE),
             StoredPetType.of(MoCGorillaEntity.AMULET_KEY, ModEntities.MOC_GORILLA)

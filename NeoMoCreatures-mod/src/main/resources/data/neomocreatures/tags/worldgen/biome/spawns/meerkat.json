@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:desert",
+    "minecraft:savanna",
+    "minecraft:savanna_plateau",
+    "minecraft:windswept_savanna",
+    { "id": "biomesoplenty:lush_desert", "required": false },
+    { "id": "biomesoplenty:lush_savanna", "required": false },
+    { "id": "biomeswevegone:mojave_desert", "required": false },
+    { "id": "biomeswevegone:baobab_savanna", "required": false }
+  ]
+}

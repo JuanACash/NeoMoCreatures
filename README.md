@@ -103,6 +103,10 @@ many people:
   released under the MIT License. Source of the apple tree textures (the leaves in each growth stage
   and the sapling) and of the settings of the apple tree, adapted for NeoForge 1.21.1.
 
+- **Meerkat idle sound**: ["suricate qui cherche a manger mono; meerkats digging for food.wav"](https://freesound.org/s/489874/)
+  by **jimipoo32**, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+  Converted to mono OGG.
+
 All original creatures, models, textures and sounds belong to their respective authors.
 
 ## License

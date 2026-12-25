@@ -58,6 +58,10 @@ public class ModTags {
     public static final TagKey<Item> FOX_HEALING_FOOD = tag("fox_healing_food");
     /** Seeds birds eat (healing, pre-taming); the same set as the vanilla parrot used to accept. */
     public static final TagKey<Item> BIRD_SEEDS = tag("bird_seeds");
+    /** Food that calms wild meerkats so they can be tamed. */
+    public static final TagKey<Item> MEERKAT_FOOD = tag("meerkat_food");
+    /** Items with their own use, which must not put a meerkat on the shoulder. */
+    public static final TagKey<Item> MEERKAT_NO_PICKUP = tag("meerkat_no_pickup");
 
     private static TagKey<Block> blockTag(String name) {
         return BlockTags.create(ResourceLocation.fromNamespaceAndPath(NeoMoCreatures.MODID, name));
@@ -89,6 +93,9 @@ public class ModTags {
     public static final TagKey<EntityType<?>> FOX_PREY = entityTag("prey/fox");
     public static final TagKey<EntityType<?>> RACCOON_PREY = entityTag("prey/raccoon");
     public static final TagKey<EntityType<?>> SNAKE_PREY = entityTag("prey/snake");
+    public static final TagKey<EntityType<?>> MEERKAT_PREY = entityTag("prey/meerkat");
+    /** Creatures meerkats run and hide from. */
+    public static final TagKey<EntityType<?>> MEERKAT_PREDATORS = entityTag("meerkat_predators");
     
     private static TagKey<Biome> biomeTag(String name) {
         return TagKey.create(Registries.BIOME,

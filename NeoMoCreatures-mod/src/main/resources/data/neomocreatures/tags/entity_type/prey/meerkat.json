@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "neomocreatures:moc_ant",
+    "neomocreatures:moc_cricket",
+    "neomocreatures:moc_grasshopper",
+    "neomocreatures:moc_roach",
+    "neomocreatures:moc_maggot",
+    "neomocreatures:moc_snail"
+  ]
+}

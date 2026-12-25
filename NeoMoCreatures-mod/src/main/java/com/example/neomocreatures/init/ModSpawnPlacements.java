@@ -41,6 +41,7 @@ import static com.example.neomocreatures.init.ModEntities.MOC_MAGGOT;
 import static com.example.neomocreatures.init.ModEntities.MOC_MANTA_RAY;
 import static com.example.neomocreatures.init.ModEntities.MOC_MANTICORE;
 import static com.example.neomocreatures.init.ModEntities.MOC_MEDUSA;
+import static com.example.neomocreatures.init.ModEntities.MOC_MEERKAT;
 import static com.example.neomocreatures.init.ModEntities.MOC_MINI_GOLEM;
 import static com.example.neomocreatures.init.ModEntities.MOC_MINOTAUR;
 import static com.example.neomocreatures.init.ModEntities.MOC_MOLE;
@@ -127,6 +128,7 @@ public final class ModSpawnPlacements {
         place(event, MOC_ELEPHANT.get(), SpawnPlacementTypes.ON_GROUND, elephantRule());
         place(event, MOC_SCORPION.get(), SpawnPlacementTypes.ON_GROUND, scorpionRule());
         place(event, MOC_OSTRICH.get(), SpawnPlacementTypes.ON_GROUND, solidGroundWithLightAtLeast9());
+        place(event, MOC_MEERKAT.get(), SpawnPlacementTypes.ON_GROUND, solidGroundWithLightAtLeast9());
         // NO_RESTRICTIONS, not ON_GROUND: vanilla ice only accepts the vanilla polar bear as a
         // spawn, so ON_GROUND always refused ours on frozen oceans. The rule below does every check.
         place(event, MOC_BEAR.get(), SpawnPlacementTypes.NO_RESTRICTIONS, bearRule());
